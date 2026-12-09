@@ -1,0 +1,9 @@
+#!/bin/sh
+# Nothing red leaves the machine. Pushing main also needs the full sprint gate.
+[ -f node_modules/.bin/tsc ] || exit 0   # nothing installed yet, nothing to check
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    exec node .claude/bin/kit gate
+  fi
+done
+bun run --silent typecheck && bun run --silent test

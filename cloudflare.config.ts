@@ -1,0 +1,34 @@
+import { bindings, defineConfig, defineWorker } from "cf/config";
+
+// Everything the Worker can reach. Change `name` before your first deploy;
+// it becomes the Worker name and the D1 database name.
+export default defineConfig({
+  worker: defineWorker({
+    name: "starter-kit",
+    entrypoint: "vinext/server/fetch-handler",
+    compatibilityDate: "2026-12-07",
+    compatibilityFlags: ["nodejs_compat"],
+    // domains: ["app.example.com"],
+    assets: {
+      htmlHandling: "none",
+      notFoundHandling: "none",
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+    },
+    env: {
+      ASSETS: bindings.assets(),
+      DB: bindings.d1({ name: "starter-kit" }),
+      APP_NAME: bindings.secret(),
+      BETTER_AUTH_SECRET: bindings.secret(),
+      BETTER_AUTH_URL: bindings.secret(),
+      RESEND_API_KEY: bindings.secret(),
+      MAIL_FROM: bindings.secret(),
+      GITHUB_CLIENT_ID: bindings.secret(),
+      GITHUB_CLIENT_SECRET: bindings.secret(),
+      GOOGLE_CLIENT_ID: bindings.secret(),
+      GOOGLE_CLIENT_SECRET: bindings.secret(),
+      STRIPE_SECRET_KEY: bindings.secret(),
+      STRIPE_WEBHOOK_SECRET: bindings.secret(),
+      STRIPE_PRICE_PRO: bindings.secret(),
+    },
+  }),
+});
