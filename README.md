@@ -1,29 +1,62 @@
-# Starter Kit
+<div align="center">
 
-A small SaaS app you can run today and turn into your own product. It has:
+# SevenFigs Starter Kit
 
-- Sign-in with a 6-digit email code, plus GitHub and Google buttons once you add their keys
-- A dashboard page for your app, behind sign-in
-- An account page: name, plan and billing, sign out, delete account
-- Stripe subscriptions: checkout, the customer portal, and a webhook that keeps each user's plan up to date
-- A SQLite database (Cloudflare D1) with Drizzle
-- Tests, type checks and lint, plus a `.claude/` folder of skills and agents so Claude Code builds features the same way every time
+**A small SaaS app you can run in two minutes and ship as your own product by the weekend.**
 
-It runs on your laptop with no accounts and no keys. Add each service when you need it.
+Email sign-in, Stripe subscriptions and an account page already work. You write the part people pay for.
 
-## What you need
+[![CI](https://github.com/robconery/sevenfigs-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/robconery/sevenfigs-starter-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Runs on Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+[![Built with Bun](https://img.shields.io/badge/built%20with-bun-000?logo=bun&logoColor=white)](https://bun.sh)
 
-- [Bun](https://bun.sh) 1.4 or newer: `curl -fsSL https://bun.sh/install | bash`
-- Git
-- A Cloudflare account, but only when you deploy
+[**Use this template**](https://github.com/robconery/sevenfigs-starter-kit/generate) · [Quick start](#quick-start) · [Guides](#guides) · [How it's built](docs/guides/architecture.md)
+
+<img src="docs/images/landing.png" alt="The starter kit's front page: a headline to replace, a Get started button and a pricing section with Free and Pro plans" width="900">
+
+</div>
+
+## What you get
+
+| | |
+| --- | --- |
+| **Sign-in** | A 6-digit code by email (Resend). GitHub and Google buttons switch on when you add their keys. |
+| **Billing** | Stripe Checkout, the customer portal, and a signed webhook that keeps each user's plan current. Plans live in one file. |
+| **Account page** | Change your name, see your plan, upgrade, manage billing, sign out, and delete your account (which cancels the subscription first). |
+| **Database** | SQLite on Cloudflare D1, with Drizzle for the schema, queries and migrations. |
+| **Hosting** | One Cloudflare Worker. The free plan covers a small app. |
+| **Quality** | TypeScript strict, Vitest specs in given/when/then style, ESLint with architecture rules, and a CI workflow that runs all three. |
+| **Claude Code** | A `.claude/` folder of skills, agents, hooks and review councils, so Claude builds each feature the same way. |
+
+It runs on your laptop with no accounts and no keys. Each service switches on when you add its keys, so you set up only what you need.
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/sign-in-code.png" alt="Sign-in screen asking for the 6-digit code that was emailed"></td>
+    <td width="33%"><img src="docs/images/dashboard.png" alt="The signed-in dashboard, an empty page that says your app goes here"></td>
+    <td width="33%"><img src="docs/images/account.png" alt="The account page with profile, plan and billing, sign out and delete account"></td>
+  </tr>
+  <tr>
+    <td align="center">Sign in with an emailed code</td>
+    <td align="center">Your app goes here</td>
+    <td align="center">Account and billing</td>
+  </tr>
+</table>
 
 ## Quick start
 
+You need [Bun](https://bun.sh) 1.4 or newer and Git. You don't need a Cloudflare account until you deploy.
+
 ```bash
+git clone https://github.com/robconery/sevenfigs-starter-kit.git my-app
+cd my-app
 bun install
 cp .dev.vars.example .dev.vars
 bun run dev
 ```
+
+You can also click **[Use this template](https://github.com/robconery/sevenfigs-starter-kit/generate)** to get a repo of your own with a clean history, then clone that.
 
 Open http://localhost:5173 and click **Get started**.
 
@@ -31,105 +64,51 @@ Open http://localhost:5173 and click **Get started**.
 2. With no email key set, the code prints in the terminal where `bun run dev` runs. Look for `Your sign-in code is 123456`.
 3. Type the code. You land on the dashboard. Click **Account** to see the account page.
 
-`bun run dev` sets up the local database the first time. To start over with an empty database, run `bun run db:reset`.
+Before you go further, open `.dev.vars` and set `APP_NAME` to your product's name and `BETTER_AUTH_SECRET` to a long random string. `openssl rand -base64 32` makes one.
 
-Before you go further, open `.dev.vars` and set `APP_NAME` to your product's name, and `BETTER_AUTH_SECRET` to a long random string (`openssl rand -base64 32` makes one).
+The full walkthrough, including how to make the project yours, is in [Getting started](docs/guides/getting-started.md).
+
+## Guides
+
+| Guide | What it covers |
+| --- | --- |
+| [Getting started](docs/guides/getting-started.md) | Run it, rename it, and change the front page |
+| [Email with Resend](docs/guides/email.md) | Send sign-in codes for real |
+| [GitHub and Google sign-in](docs/guides/oauth.md) | Add the social sign-in buttons |
+| [Billing with Stripe](docs/guides/billing.md) | Plans, checkout, the portal, the webhook, and adding a plan |
+| [Deploy to Cloudflare](docs/guides/deploy.md) | First deploy, secrets, migrations and a custom domain |
+| [How the code is built](docs/guides/architecture.md) | Core, adapters, wiring, and where a new feature goes |
+| [Building with Claude Code](docs/guides/claude-code.md) | The skills, agents, hooks and councils in `.claude/` |
+| [Troubleshooting](docs/guides/troubleshooting.md) | Fixes for the problems people hit most |
 
 ## Everyday commands
 
 | Command | What it does |
 | --- | --- |
-| `bun run dev` | Runs the app at http://localhost:5173 |
+| `bun run dev` | Runs the app at http://localhost:5173 and sets up the local database |
 | `bun run test` | Runs the tests |
 | `bun run typecheck` | Checks the TypeScript |
 | `bun run lint` | Checks code style and the architecture rules |
-| `bun run check` | All three of the above |
+| `bun run check` | All three of the above, the same as CI |
 | `bun run db:generate` | Writes a migration after you change `src/db/schema.ts` |
 | `bun run db:local` | Applies new migrations to your local database |
+| `bun run db:reset` | Wipes the local database and starts over |
 | `bun run deploy` | Builds and deploys to Cloudflare |
 
-## Email with Resend
+## The stack
 
-Sign-in codes go out by email through [Resend](https://resend.com). The free plan is enough to start.
+| Piece | Choice |
+| --- | --- |
+| Framework | [vinext](https://www.npmjs.com/package/vinext) (the Next.js App Router API on Vite) with React 19 server components and server actions |
+| Hosting | [Cloudflare Workers](https://workers.cloudflare.com) |
+| Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite) with [Drizzle ORM](https://orm.drizzle.team) |
+| Auth | [Better Auth](https://www.better-auth.com) with email one-time codes, plus optional GitHub and Google |
+| Email | [Resend](https://resend.com) |
+| Payments | [Stripe](https://stripe.com) Checkout, customer portal and webhooks |
+| Styling | [Tailwind CSS 4](https://tailwindcss.com) |
+| Tooling | [Bun](https://bun.sh), TypeScript, [Vitest](https://vitest.dev) and ESLint |
 
-1. Make a Resend account and [add your domain](https://resend.com/domains). Resend shows you DNS records to add; once they check out, the domain is verified.
-2. [Create an API key](https://resend.com/api-keys) with sending access.
-3. In `.dev.vars`, set:
-   ```
-   RESEND_API_KEY=re_...
-   MAIL_FROM=Your App <hello@yourdomain.com>
-   ```
-4. Restart `bun run dev` and sign in again. The code now arrives by email.
-
-The sign-in screen only says "Code sent" when Resend accepts the email. If Resend refuses it (a bad key, an unverified domain), the screen shows an error and the reason goes to the terminal.
-
-## Sign in with GitHub and Google
-
-Each button appears only when both of its keys are set.
-
-**GitHub**
-
-1. Go to [GitHub Developer settings](https://github.com/settings/developers), then **OAuth Apps** and **New OAuth App**.
-2. Homepage URL: `http://localhost:5173`. Authorization callback URL: `http://localhost:5173/api/auth/callback/github`.
-3. Copy the client ID, generate a client secret, and put both in `.dev.vars` as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
-
-**Google**
-
-1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), set up the OAuth consent screen, then **Create credentials** and **OAuth client ID** of type **Web application**.
-2. Authorized redirect URI: `http://localhost:5173/api/auth/callback/google`.
-3. Put the client ID and secret in `.dev.vars` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-
-When you deploy, make a second OAuth app (or add a second callback URL) with your real domain in place of `http://localhost:5173`.
-
-## Billing with Stripe
-
-Plans live in `src/billing/plans.ts`. The kit ships with Free and Pro. Work in Stripe's test mode until you are ready to take real money.
-
-1. In the [Stripe dashboard](https://dashboard.stripe.com/test/products), make a product called Pro with a monthly recurring price. Copy the price ID (`price_...`).
-2. Copy your [secret key](https://dashboard.stripe.com/test/apikeys) (`sk_test_...`).
-3. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli) and run:
-   ```bash
-   stripe listen --forward-to localhost:5173/api/stripe/webhook
-   ```
-   It prints a webhook signing secret (`whsec_...`). Leave it running.
-4. In `.dev.vars`, set:
-   ```
-   STRIPE_SECRET_KEY=sk_test_...
-   STRIPE_WEBHOOK_SECRET=whsec_...
-   STRIPE_PRICE_PRO=price_...
-   ```
-5. In Stripe, turn on the [customer portal](https://dashboard.stripe.com/test/settings/billing/portal) so people can change their card or cancel.
-6. Restart `bun run dev`, open the account page and click **Upgrade to Pro**. Pay with the test card `4242 4242 4242 4242`, any future date, any CVC.
-
-After checkout, Stripe calls the webhook and the account page shows Pro. Deleting an account cancels its subscription first.
-
-To add another paid plan, make its price in Stripe, add a secret for it to `cloudflare.config.ts` and `.dev.vars`, and add the plan to `src/billing/plans.ts`.
-
-## Deploy to Cloudflare
-
-The app runs on Cloudflare Workers with a D1 database. The free plan covers a small app.
-
-1. In `cloudflare.config.ts`, change `name` (and the D1 `name`) from `starter-kit` to your app's name. If you have a domain on Cloudflare, uncomment `domains` and put it there.
-2. Log in: `bunx cf login`.
-3. Deploy: `bun run deploy`. The first deploy creates the Worker and the database.
-4. Apply the migrations to the live database:
-   ```bash
-   bunx cf d1 migrations apply <your-app-name> --remote
-   ```
-5. Add your secrets, one at a time. Each command asks for the value:
-   ```bash
-   bunx cf secrets put BETTER_AUTH_SECRET
-   bunx cf secrets put BETTER_AUTH_URL      # https://your-domain.com
-   bunx cf secrets put APP_NAME
-   bunx cf secrets put RESEND_API_KEY
-   bunx cf secrets put MAIL_FROM
-   ```
-   Add the GitHub, Google and Stripe secrets the same way when you use them.
-6. In Stripe, go to **Developers**, then **Webhooks**, and add an endpoint at `https://your-domain.com/api/stripe/webhook` with the events `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-
-In production, email sign-in needs `RESEND_API_KEY`. Codes are never printed to the logs there.
-
-## How the code is laid out
+## Project layout
 
 ```
 src/
@@ -140,11 +119,23 @@ src/
   db/          schema.ts, the database tables.
   wiring.ts    Connects core to adapters. Pages call wire().
 migrations/    SQL made by `bun run db:generate`.
+docs/guides/   The guides linked above.
 .claude/       Skills, agents and hooks for Claude Code.
+CLAUDE.md      The project rules Claude Code reads first.
 ```
-
-`CLAUDE.md` explains the rules to Claude Code. Open the project in Claude Code and describe the feature you want. It reads the skills in `.claude/skills` and follows them.
 
 ## Secrets
 
-`.dev.vars` holds your keys and is in `.gitignore`. Only `.dev.vars.example`, which has no real values, goes into Git. Production secrets live in Cloudflare and you set them with `bunx cf secrets put`.
+`.dev.vars` holds your keys and is in `.gitignore`. Only `.dev.vars.example`, which has no real values, goes into Git. In production, secrets live in Cloudflare and you set them with `bunx wrangler secret put`. Once you run `node .claude/bin/kit install`, the pre-commit hook blocks commits that contain anything shaped like a live key.
+
+## Contributing
+
+Bug reports and small fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. To report a security problem, follow [SECURITY.md](SECURITY.md) and please don't open a public issue.
+
+## License
+
+[MIT](LICENSE). Use it for anything, including products you sell.
+
+<div align="center">
+<sub>Made for the members of <a href="https://sevenfigs.app">SevenFigs</a>, a club for programmers who ship small products.</sub>
+</div>

@@ -20,6 +20,7 @@ A starting point for a SaaS app: sign-in, billing and a clean place to add featu
 - `src/wiring.ts`: the composition root. `wire()` is the only place adapters are created.
 - `src/app/`: routes, pages, server actions. They call `wire()`, then a command or query.
 - `src/db/schema.ts`: the Drizzle schema.
+- `docs/guides/`: the setup guides people read. Update the matching guide and the README when setup, a command or a secret changes.
 
 ## Rules
 - Depend on interfaces (ports), never on concrete adapters. Core imports nothing from Drizzle, Cloudflare, React, Stripe or Better Auth.

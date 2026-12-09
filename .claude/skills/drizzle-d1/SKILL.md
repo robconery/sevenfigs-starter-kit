@@ -22,7 +22,7 @@ description: Drizzle ORM on Cloudflare D1 (SQLite) for the app - schema, migrati
 - `drizzle.config.ts`: `dialect: "sqlite"`, `schema: "./src/db/schema.ts"`, `out: "./migrations"`.
 - Generate: `bun run db:generate`, then read the SQL it wrote in `migrations/`, then commit both.
 - Apply locally: `bun run db:local` (runs `scripts/local-db.ts` against the local database `bun run dev` uses).
-- Apply remotely (⛔ lead only, when told): `bunx wrangler d1 migrations apply <your-db> --remote`.
+- Apply remotely (⛔ lead only, when told): `for f in migrations/0*.sql; do bunx wrangler d1 execute <your-db> --remote --yes --file "$f" || break; done` (or one new file with `--file`).
 - Never edit an applied migration. Add a new one.
 
 ## Client

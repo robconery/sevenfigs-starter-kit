@@ -1,0 +1,21 @@
+name: Feature idea
+description: Something most people who clone the kit would build in their first week.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What do you end up building yourself every time you start from the kit?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd add
+    validations:
+      required: true
+  - type: textarea
+    id: instead
+    attributes:
+      label: What you do today instead
