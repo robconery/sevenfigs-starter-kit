@@ -21,7 +21,7 @@ Never start a sprint until the human explicitly says to. Planning, docs and issu
 ## Loop
 For each sprint (wave) in `docs/plan.md`, top to bottom, skipping `done`:
 1. Check its **Needs** are `done`. Wave-mates run together (rules in `orchestration.md`).
-2. Branch first (`wave/N`, `sprint/NN-name`): the hooks block every edit and commit on `main`.
+2. Branch first (`wave/N`, `sprint/NN-name`).
 3. Run phases 0 to 7 of `orchestration.md` exactly. Each gate must pass before the next phase. Phase 6½ is `kit gate`.
 4. Mark the sprint `done` in `plan.md`, close the epic with the 🏁 roll-up, straight on to the next.
 

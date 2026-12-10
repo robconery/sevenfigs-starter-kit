@@ -20,7 +20,7 @@ The `.claude/` folder teaches [Claude Code](https://claude.com/claude-code) how 
 
 ## Hooks
 
-The hooks in `.claude/hooks/` run around Claude's tool calls and enforce the rules. They stop edits and commits on `main` (branch first, or set `KIT_ALLOW_MAIN=1`), keep secrets out of commits, and check that the right skill is loaded for the work. When a hook blocks Claude, the message says why. Fix the cause rather than working around it.
+The hooks in `.claude/hooks/` run around Claude's tool calls and enforce the rules. They keep secrets out of commits, and check that the right skill is loaded for the work. When a hook blocks Claude, the message says why. Fix the cause rather than working around it.
 
 For UI work, the edit hook asks for the design skills listed in `UI_SKILLS` in `.claude/hooks/lib.mjs`, if you have them installed. Edit that list to match the skills you use.
 
@@ -53,6 +53,10 @@ There are also four review councils. Ask for one by name ("run the security coun
 Their checklists are in `.claude/councils/` and the three reviewer voices in `.claude/members/`.
 
 ## A good first prompt
+
+> Run the idea pipeline.
+
+It interviews you, tests the idea and writes `docs/spec.md` and `docs/plan.md` for you. See [Start with your idea](idea-pipeline.md). Already know exactly what you're building? Skip it:
 
 > Read CLAUDE.md. I'm building a tool that lets freelancers send invoices. Write docs/spec.md with me, then plan the first sprint: create an invoice, list my invoices, mark one paid.
 

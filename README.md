@@ -11,7 +11,7 @@ Email sign-in, Stripe subscriptions and an account page already work. You write 
 [![Runs on Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 [![Built with Bun](https://img.shields.io/badge/built%20with-bun-000?logo=bun&logoColor=white)](https://bun.sh)
 
-[**Use this template**](https://github.com/robconery/sevenfigs-starter-kit/generate) · [Quick start](#quick-start) · [Guides](#guides) · [How it's built](docs/guides/architecture.md)
+[**Use this template**](https://github.com/robconery/sevenfigs-starter-kit/generate) · [Start with your idea](#start-with-your-idea) · [Quick start](#quick-start) · [Guides](#guides) · [How it's built](docs/guides/architecture.md)
 
 <img src="docs/images/landing.png" alt="The starter kit's front page: a headline to replace, a Get started button and a pricing section with Free and Pro plans" width="900">
 
@@ -27,7 +27,8 @@ Email sign-in, Stripe subscriptions and an account page already work. You write 
 | **Database** | SQLite on Cloudflare D1, with Drizzle for the schema, queries and migrations. |
 | **Hosting** | One Cloudflare Worker. The free plan covers a small app. |
 | **Quality** | TypeScript strict, Vitest specs in given/when/then style, ESLint with architecture rules, and a CI workflow that runs all three. |
-| **Claude Code** | A `.claude/` folder of skills, agents, hooks and review councils, so Claude builds each feature the same way. |
+| **Idea pipeline** | A Claude Code skill that interviews you, researches your idea, pivots it if it won't make money, builds three prototypes and writes your spec and first sprint. |
+| **Claude Code** | A `.claude/` folder of skills (including two design skills), agents, hooks and review councils, so Claude builds each feature the same way. |
 
 It runs on your laptop with no accounts and no keys. Each service switches on when you add its keys, so you set up only what you need.
 
@@ -43,6 +44,12 @@ It runs on your laptop with no accounts and no keys. Each service switches on wh
     <td align="center">Account and billing</td>
   </tr>
 </table>
+
+## Start with your idea
+
+Run the idea pipeline before you write any code. Open [Claude Code](https://claude.com/claude-code) in the project and say **"Run the idea pipeline"**. Claude asks about you and your idea, researches it, kills it or pivots it if it won't make money, and builds three clickable prototypes. You pick one, and it writes the spec and the first sprint's plan for this kit.
+
+Everything lands in `docs/ideas/`. [What it does and what you get](docs/guides/idea-pipeline.md).
 
 ## Quick start
 
@@ -72,6 +79,7 @@ The full walkthrough, including how to make the project yours, is in [Getting st
 
 | Guide | What it covers |
 | --- | --- |
+| [Start with your idea](docs/guides/idea-pipeline.md) | Turn an idea into research, three prototypes, a spec and a plan |
 | [Getting started](docs/guides/getting-started.md) | Run it, rename it, and change the front page |
 | [Email with Resend](docs/guides/email.md) | Send sign-in codes for real |
 | [GitHub and Google sign-in](docs/guides/oauth.md) | Add the social sign-in buttons |

@@ -92,14 +92,12 @@ Rules a prompt can forget, a hook can't. Everything below runs as code (`.claude
 | Hook | Enforces |
 |---|---|
 | SessionStart | tells the session its role, issues and slice; agents' issues → `in-progress` + 🟢 comment |
-| PreToolUse · edits | no edits on `main` · `decisions.md`/`plan.md` lead-only · testers: tests only · builders/architect: no tests · builders: owned globs only · reviewers: no edits · UI files need the installed `UI_SKILLS` loaded |
-| PreToolUse · Bash | no deploys, remote D1, secrets, logins, `--no-verify`, force pushes, commits on main · agents: no `gh` writes, no destructive git, no merges (builders may rebase), no spawning agents |
+| PreToolUse · edits | `decisions.md`/`plan.md` lead-only · testers: tests only · builders/architect: no tests · builders: owned globs only · reviewers: no edits · UI files need the installed `UI_SKILLS` loaded |
+| PreToolUse · Bash | no deploys, remote D1, secrets, logins, `--no-verify`, force pushes · agents: no `gh` writes, no destructive git, no merges (builders may rebase), no spawning agents |
 | Stop | the role's gate must be green before the turn ends (clean tree, typecheck, slice tests green / specs red for the right reason / findings reported); 3 tries, then `status: blocked` + 🔴. Green → 🏁 / ❓ / 📝 / review table posted, labels flipped |
-| git `pre-commit` | no commits on `main` (merges only), no `.env`/`.dev.vars`, no secret-looking strings |
+| git `pre-commit` | no `.env`/`.dev.vars`, no secret-looking strings |
 | git `commit-msg` | `<type>: <what>`, and `(#N)` on sprint/slice/wave branches |
 | git `pre-push` | typecheck + tests; pushing `main` runs `kit gate` |
-
-The human can override the main guard with `KIT_ALLOW_MAIN=1`. Agents can't: `kit spawn` strips it from their env.
 
 ## Sprint lifecycle
 

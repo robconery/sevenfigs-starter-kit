@@ -1,9 +1,5 @@
 #!/bin/sh
-# main only moves by merge. No direct commits, and no secrets anywhere.
-if [ "$(git branch --show-current)" = "main" ] && [ ! -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] && [ "$KIT_ALLOW_MAIN" != "1" ]; then
-  echo "⛔ no commits on main. Branch first (sprint/NN-name, chore/<what>), or set KIT_ALLOW_MAIN=1 yourself." >&2
-  exit 1
-fi
+# No secrets anywhere.
 if git diff --cached --name-only | grep -Eq '(^|/)\.dev\.vars$|(^|/)\.env(\.|$)' ; then
   echo "⛔ .dev.vars / .env files never get committed (.dev.vars.example is fine)." >&2
   exit 1

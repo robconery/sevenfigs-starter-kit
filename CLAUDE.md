@@ -2,6 +2,9 @@
 
 A starting point for a SaaS app: sign-in, billing and a clean place to add features. It runs on Cloudflare Workers. Product docs live in `docs/` (spec, plan, decisions); the `pm` skill creates them when they are missing.
 
+## Start here
+No `docs/spec.md` yet? Load the `idea-pipeline` skill and run it before anything else. It interviews the user about their idea, researches and tests it, builds three prototypes in `docs/ideas/`, and writes `docs/spec.md` and `docs/plan.md` from the direction they pick. Guide: `docs/guides/idea-pipeline.md`.
+
 ## Stack
 - vinext (Next.js App Router API on Vite), React 19 server components and server actions, on Cloudflare Workers. Config in `cloudflare.config.ts` (`cf` CLI).
 - D1 (SQLite) with Drizzle. Tailwind 4. Vitest. ESLint. TypeScript strict. bun is the package manager.
@@ -28,13 +31,15 @@ A starting point for a SaaS app: sign-in, billing and a clean place to add featu
 - No repository pattern. Small ports named for what the caller needs.
 - BDD tests: given/when/then, one assertion per test, fakes over mocks.
 - Log every decision in `docs/decisions.md`.
-- Trunk-based: `main` stays green. The hooks block edits and commits on `main`; branch first, or set `KIT_ALLOW_MAIN=1` for your own session.
+- Work straight on `main` if you like. Branches are optional.
 
 ## Skills (`.claude/skills/`, load before working in that area)
-- `pm`: at the start and end of every task, and whenever something is decided.
+- `idea-pipeline`: first, in a new project, before the spec exists.
+- `pm`: at the start and end of every task (after the idea pipeline, in a new project), and whenever something is decided.
 - `product-design`: on every spec discussion and at the start of every feature.
 - `architecture`: adding a feature, command, query, port, adapter or wiring.
 - `bdd-testing`: before writing or changing any test.
+- `design-taste-frontend` and `interface-design`: before any UI work, including pipeline prototypes.
 - `vinext-react`: routes, pages, server actions, client components, auth and billing UI.
 - `drizzle-d1`: schema, migrations, D1 adapters.
 - `cloudflare`: bindings, secrets, `cloudflare.config.ts`, deploys.

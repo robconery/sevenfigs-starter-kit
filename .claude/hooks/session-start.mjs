@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // SessionStart: tell the session who it is, and (agents) claim their issues on GitHub.
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { readStdin, context, branch, loadState, saveState, setStatus, comment, today, setGate } from "./lib.mjs";
 
 const input = readStdin();
@@ -9,8 +11,9 @@ const br = branch(cwd) || "(detached)";
 const out = [];
 
 if (ctx.role === "lead") {
+  if (!existsSync(path.join(cwd, "docs", "spec.md")))
+    out.push("💡 New project: no docs/spec.md yet. Before anything else, load the idea-pipeline skill and offer to run it: it interviews the user about their idea and writes the spec and plan.");
   out.push(`🎼 Lead session on \`${br}\`. Agents start headless with \`.claude/bin/kit spawn\`; hooks own their GitHub comments and labels.`);
-  if (br === "main") out.push("⚠️ You're on main: edits and commits are blocked here. Branch before changing anything (or set KIT_ALLOW_MAIN=1).");
 } else {
   out.push(`🤖 You are the **${ctx.role}**${ctx.lens ? ` (${ctx.lens} lens)` : ""} on \`${br}\`.`,
     `Issues: ${ctx.issues.map((n) => `#${n}`).join(" ") || "none"} · epic #${ctx.epic ?? "?"}${ctx.owns.length ? ` · you own: ${ctx.owns.join(", ")}` : ""}.`,

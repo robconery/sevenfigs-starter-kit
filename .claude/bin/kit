@@ -17,7 +17,7 @@
 //   kit merge <name>                         merge an agent's slice branch into this branch, clean up
 //   kit gate                                 the deterministic sprint gate
 // Env: KIT_MODEL (model for agents, default: claude's own default), KIT_REPO (<owner>/<repo>
-// override), KIT_NO_GH=1 (dry-run GitHub), KIT_ALLOW_MAIN=1 (human override for the main guard).
+// override), KIT_NO_GH=1 (dry-run GitHub).
 import { spawn as run } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, openSync, readFileSync } from "node:fs";
@@ -50,7 +50,6 @@ const hasScript = (name) => { try { return Boolean(JSON.parse(readFileSync(path.
 
 function launch(a, prompt, resume = false) {
   const env = { ...process.env, KIT_ROLE: a.role, KIT_NAME: a.name, KIT_ISSUES: a.issues, KIT_EPIC: a.epic, KIT_OWNS: a.owns, KIT_LENS: a.lens, KIT_BASE: a.base };
-  delete env.KIT_ALLOW_MAIN; // the human's override, never an agent's
   delete env.CLAUDECODE; // started from the lead's session; this is its own top-level session
   const log = openSync(a.log, "a");
   const args = ["-p", "--agent", a.role, ...(MODEL ? ["--model", MODEL] : []), "--dangerously-skip-permissions",

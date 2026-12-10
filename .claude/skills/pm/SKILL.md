@@ -5,6 +5,8 @@ description: The project manager. Load at the start and end of every task, and w
 
 # PM
 
+In a new project with no `docs/spec.md`, run the `idea-pipeline` skill first. It writes the spec and plan; pick up from there.
+
 Light process. No Agile/Scrum ceremony. Decide, log, build small, keep main green, keep the docs true.
 
 ## docs/ tells the story
@@ -65,7 +67,7 @@ After every spec audit or spec change, hand off to `product-design` for a deligh
 ## Trunk-based development
 - `main` is the trunk. Always green, always deployable.
 - Feature work: one branch per sprint (`sprint/NN-name`), sized to finish in about a day, merged after the review gate. Full process: `.claude/skills/orchestrator/orchestration.md`.
-- Docs-only or tooling changes outside a sprint go on a short `chore/<what>` branch (the hooks block edits on `main`; the human can override with `KIT_ALLOW_MAIN=1`).
+- Docs-only or tooling changes outside a sprint go on a short `chore/<what>` branch.
 - Small commits at every phase gate and during build.
 - Unfinished features hide behind a flag (a simple config or env flag), not a long-lived branch.
 - Fan-out agents: each works in its own worktree off the sprint branch and merges back the same day.

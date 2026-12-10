@@ -42,7 +42,7 @@ If `CLOUDFLARE_API_KEY` or `CLOUDFLARE_API_TOKEN` is set in your shell, the CLI 
 
 ### A Claude Code hook blocked an edit or a commit
 
-The message says which rule. Most often you're on `main`. Make a branch (`git switch -c my-feature`), or set `KIT_ALLOW_MAIN=1` if you work alone.
+The message says which rule.
 
 ### Still stuck?
 

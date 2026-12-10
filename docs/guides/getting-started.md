@@ -57,7 +57,7 @@ Restart `bun run dev` after you change `.dev.vars`.
 node .claude/bin/kit install
 ```
 
-This turns on the hooks in `.claude/githooks`. They block commits that contain anything shaped like a live API key and keep `main` green. If you work alone and want to commit straight to `main`, set `KIT_ALLOW_MAIN=1` in your shell.
+This turns on the hooks in `.claude/githooks`. They block commits that contain anything shaped like a live API key.
 
 ## 6. Check everything
 
@@ -69,6 +69,7 @@ This runs the type check, lint and tests, the same as CI on GitHub. Run it befor
 
 ## Next
 
+- [Start with your idea](idea-pipeline.md): run the idea pipeline before you build anything
 - [Send real sign-in emails](email.md)
 - [Take payments with Stripe](billing.md)
 - [Deploy to Cloudflare](deploy.md)

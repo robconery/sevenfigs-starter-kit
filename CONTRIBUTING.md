@@ -21,7 +21,7 @@ bun run dev
 
 ## Make the change
 
-1. Branch from `main`: `git switch -c fix/short-name`. The hooks block commits on `main`.
+1. Branch from `main`: `git switch -c fix/short-name`.
 2. Follow the rules in [CLAUDE.md](CLAUDE.md) and [How the code is built](docs/guides/architecture.md): rules in `src/core`, outside services in `src/adapters`, everything connected in `src/wiring.ts`.
 3. Add or update specs in given/when/then style, one assertion per test, fakes over mocks.
 4. If you change setup, a command or a secret, update the README and the guide in `docs/guides/` that covers it.

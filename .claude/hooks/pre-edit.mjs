@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PreToolUse(Edit|Write|MultiEdit|NotebookEdit): who may change which file, and where.
 import path from "node:path";
-import { readStdin, context, branch, repoOf, realish, matches, isTest, isUi, LEAD_ONLY, UI_SKILLS, installedSkills, loadedSkills, block } from "./lib.mjs";
+import { readStdin, context, repoOf, realish, matches, isTest, isUi, LEAD_ONLY, UI_SKILLS, installedSkills, loadedSkills, block } from "./lib.mjs";
 
 const input = readStdin();
 const cwd = input.cwd || process.cwd();
@@ -14,17 +14,11 @@ if (!root) process.exit(0); // outside any repo (scratch files, ~/.claude memory
 const file = path.relative(realish(root), abs);
 
 const ctx = context();
-const allowMain = process.env.KIT_ALLOW_MAIN === "1";
-
-// 1. Never on main.
-if (branch(root) === "main" && !allowMain)
-  block(`⛔ main is the trunk: no edits on it. Branch first (git switch -c sprint/NN-name or chore/<what>). The human can override with KIT_ALLOW_MAIN=1.`);
-
-// 2. Lead-only files.
+// 1. Lead-only files.
 if (LEAD_ONLY.includes(file) && ctx.role !== "lead")
   block(`⛔ ${file} belongs to the lead. Put it in your report as DECISION: <type> · <what> · why.`);
 
-// 3. Roles.
+// 2. Roles.
 switch (ctx.role) {
   case "reviewer":
     block("⛔ Reviewers never edit. Report findings as FINDING: 🔴|🟡|⚪ · file:line · what · why.");
@@ -41,7 +35,7 @@ switch (ctx.role) {
     break;
 }
 
-// 4. UI files need the installed design skills loaded first (UI_SKILLS in lib.mjs).
+// 3. UI files need the installed design skills loaded first (UI_SKILLS in lib.mjs).
 if (isUi(file) && ctx.role !== "tester") {
   const required = installedSkills(root, UI_SKILLS);
   const skills = loadedSkills(input.transcript_path);

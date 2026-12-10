@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PreToolUse(Bash): commands nobody runs unattended, and commands only the lead runs.
-import { readStdin, context, branch, block } from "./lib.mjs";
+import { readStdin, context, block } from "./lib.mjs";
 
 const input = readStdin();
 const cmd = String(input.tool_input?.command ?? "");
@@ -22,10 +22,6 @@ if (has(/\bgit\s+push\b.*(\s--force(?!-with-lease)\b|\s-f\b)/))
   block("⛔ No force pushes. Use --force-with-lease on your own branch if you must.");
 if (has(/\bgit\s+push\b.*\bmain\b/) && !lead)
   block("⛔ Only the lead pushes main, after the sprint gate.");
-
-// Never commit on main (merges are how main moves).
-if (has(/\bgit\s+commit\b/) && branch(cwd) === "main" && process.env.KIT_ALLOW_MAIN !== "1")
-  block("⛔ No commits on main. Branch first; main only moves by `git merge --no-ff` after the gate. (Override for your own session: KIT_ALLOW_MAIN=1.)");
 
 if (!lead) {
   // GitHub is the hooks' job for agents: they report lines, hooks post and flip labels.
