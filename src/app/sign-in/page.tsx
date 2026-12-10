@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { oauthProviders } from "@/adapters/auth/auth";
-import { appName } from "@/adapters/env";
+import { wire } from "@/wiring";
 import { getUser } from "../lib/session";
 import { SignInForm } from "./sign-in-form";
 
@@ -14,7 +13,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <main className="grid min-h-dvh place-items-center px-5 py-12">
       <div className="w-full max-w-sm">
         <Link href="/" className="mb-8 block text-center font-semibold tracking-tight">
-          {appName()}
+          {wire().appName}
         </Link>
         <div className="card p-6 sm:p-8">
           <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
@@ -24,7 +23,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
               That sign-in didn&apos;t work. Try again, or use your email.
             </p>
           )}
-          <SignInForm providers={oauthProviders()} />
+          <SignInForm providers={wire().oauthProviders} />
         </div>
       </div>
     </main>

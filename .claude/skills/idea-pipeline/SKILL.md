@@ -125,11 +125,11 @@ Ask one question: "Which direction should we build: dreamy, confident or grounde
 
 When they pick one:
 1. Load the `pm` skill. Write `docs/spec.md` from the chosen brief, `verdict.md` and `research.md`, using the spec shape in the `pm` skill. Problem, users, the three features with given/when/then acceptance criteria, price and plans (map them to `src/billing/plans.ts`), success measures, risks. Anything the brief doesn't answer goes to Open questions. Do not invent answers.
-2. Write `docs/plan.md`: the first sprint is the Grounded first-dollar move, whichever direction they picked, so something real ships in a week.
+2. Write `docs/plan.md` in the plan shape in the `pm` skill: the first sprint is the Grounded first-dollar move, whichever direction they picked, so something real and good-looking is in front of people within days. Later sprints follow in the order that earns or teaches the most. No GitHub issues: the plan file is the tracker.
 3. Log the choice in `docs/decisions.md` as a `spec` decision pointing at the report.
 4. Create `docs/README.md` if missing, with a one-paragraph "where we are" that links the report, spec and plan.
 5. Run the `product-design` pass on the new spec.
-6. Tell the user what's next: read the spec, answer the open questions, then say "go" to start sprint 1.
+6. Tell the user what's next: read the spec, answer the open questions, then say "go" to start sprint 1. Say how it goes from here: each sprint ends with something they can click, and the full review and test pass happens once, when they say launch.
 
 If they pick none, stop. The run stays in `docs/ideas/` for later.
 

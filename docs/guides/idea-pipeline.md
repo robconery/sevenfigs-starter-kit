@@ -65,6 +65,6 @@ Everything stays in this project. Nothing is published anywhere.
 
 ## After the pipeline
 
-Read `docs/spec.md` and answer the open questions at the bottom. Then tell Claude "go" to start sprint 1. See [Building with Claude Code](claude-code.md).
+Read `docs/spec.md` and answer the open questions at the bottom. Then tell Claude "go" to start sprint 1. Claude builds it straight on `main` and shows you something you can click at the end of each sprint. The full review and test pass comes later, once, when you say "launch". See [Building with Claude Code](claude-code.md).
 
 Got another idea? Run the pipeline again. Each run gets its own folder.

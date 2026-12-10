@@ -3,7 +3,7 @@ import { PLANS, planById } from "@/billing/plans";
 import { wire } from "@/wiring";
 import { requireUser } from "../lib/session";
 import { checkoutAction, portalAction } from "./actions";
-import { DeleteAccountForm, NameForm, SignOutButton } from "./forms";
+import { AvatarForm, DeleteAccountForm, NameForm, SignOutButton } from "./forms";
 
 export const metadata = { title: "Account" };
 
@@ -30,7 +30,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ checkout?: string; billing?: string }> }) {
   const user = await requireUser();
   const app = wire();
-  const billing = await app.billingFor(user.id);
+  const billing = await app.billingSummary.forUser(user.id);
   const plan = planById(billing.planId);
   const { checkout, billing: billingFlag } = await searchParams;
   const note = BILLING_NOTES[checkout === "done" ? "done" : (billingFlag ?? "")];
@@ -46,6 +46,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <div className="mt-8">
           <Section title="Profile" hint="How you appear in the app.">
             <div className="space-y-5">
+              <AvatarForm image={user.image ?? null} initial={(user.name || user.email).slice(0, 1).toUpperCase()} />
               <NameForm name={user.name ?? ""} />
               <dl className="grid gap-4 text-sm sm:grid-cols-2">
                 <div>

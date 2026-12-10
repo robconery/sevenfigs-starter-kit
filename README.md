@@ -4,14 +4,14 @@
 
 **A small SaaS app you can run in two minutes and ship as your own product by the weekend.**
 
-Email sign-in, Stripe subscriptions and an account page already work. You write the part people pay for.
+Email sign-in, Stripe subscriptions, file uploads and an account page already work. Bring an idea, and Claude Code takes it from research to a prototype people can click.
 
 [![CI](https://github.com/robconery/sevenfigs-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/robconery/sevenfigs-starter-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Runs on Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 [![Built with Bun](https://img.shields.io/badge/built%20with-bun-000?logo=bun&logoColor=white)](https://bun.sh)
 
-[**Use this template**](https://github.com/robconery/sevenfigs-starter-kit/generate) · [Start with your idea](#start-with-your-idea) · [Quick start](#quick-start) · [Guides](#guides) · [How it's built](docs/guides/architecture.md)
+[**Use this template**](https://github.com/robconery/sevenfigs-starter-kit/generate) · [Quick start](#quick-start) · [From idea to launch](#from-idea-to-launch) · [Guides](#guides) · [How it's built](docs/guides/architecture.md)
 
 <img src="docs/images/landing.png" alt="The starter kit's front page: a headline to replace, a Get started button and a pricing section with Free and Pro plans" width="900">
 
@@ -23,12 +23,13 @@ Email sign-in, Stripe subscriptions and an account page already work. You write 
 | --- | --- |
 | **Sign-in** | A 6-digit code by email (Resend). GitHub and Google buttons switch on when you add their keys. |
 | **Billing** | Stripe Checkout, the customer portal, and a signed webhook that keeps each user's plan current. Plans live in one file. |
-| **Account page** | Change your name, see your plan, upgrade, manage billing, sign out, and delete your account (which cancels the subscription first). |
+| **Account page** | Change your name and picture, see your plan, upgrade, manage billing, sign out, and delete your account (which cancels the subscription first). |
 | **Database** | SQLite on Cloudflare D1, with Drizzle for the schema, queries and migrations. |
+| **File storage** | Cloudflare R2 for uploads and anything you serve, cached at the edge at `/files/...`. The profile picture on the account page shows how. |
 | **Hosting** | One Cloudflare Worker. The free plan covers a small app. |
-| **Quality** | TypeScript strict, Vitest specs in given/when/then style, ESLint with architecture rules, and a CI workflow that runs all three. |
+| **Architecture that holds** | Hexagonal-lite and command-query separation, checked by `bun run arch` on every edit and every commit. TypeScript strict, Vitest specs in given/when/then style, ESLint, and a CI workflow that runs all of it. |
 | **Idea pipeline** | A Claude Code skill that interviews you, researches your idea, pivots it if it won't make money, builds three prototypes and writes your spec and first sprint. |
-| **Claude Code** | A `.claude/` folder of skills (including two design skills), agents, hooks and review councils, so Claude builds each feature the same way. |
+| **Claude Code** | A `.claude/` folder of skills (including two design skills), four small hooks and four review councils. Claude builds a good-looking prototype fast, then does one full review, test and refactor pass when you say launch. |
 
 It runs on your laptop with no accounts and no keys. Each service switches on when you add its keys, so you set up only what you need.
 
@@ -44,12 +45,6 @@ It runs on your laptop with no accounts and no keys. Each service switches on wh
     <td align="center">Account and billing</td>
   </tr>
 </table>
-
-## Start with your idea
-
-Run the idea pipeline before you write any code. Open [Claude Code](https://claude.com/claude-code) in the project and say **"Run the idea pipeline"**. Claude asks about you and your idea, researches it, kills it or pivots it if it won't make money, and builds three clickable prototypes. You pick one, and it writes the spec and the first sprint's plan for this kit.
-
-Everything lands in `docs/ideas/`. [What it does and what you get](docs/guides/idea-pipeline.md).
 
 ## Quick start
 
@@ -75,6 +70,23 @@ Before you go further, open `.dev.vars` and set `APP_NAME` to your product's nam
 
 The full walkthrough, including how to make the project yours, is in [Getting started](docs/guides/getting-started.md).
 
+Now open Claude Code in the folder and say **"Run the idea pipeline"**.
+
+## From idea to launch
+
+Four things to say to [Claude Code](https://claude.com/claude-code), in order. Get the project running first with the [quick start](#quick-start) below.
+
+| You say | What happens |
+| --- | --- |
+| **"Run the idea pipeline"** | Claude asks about you and your idea, researches it, and kills it or pivots it if it won't make money. It builds three clickable prototypes. You pick one, and it writes the spec and the plan. |
+| **"Go"** | Claude builds the first sprint straight on `main` and shows you something you can click. Say "keep going" for the next one. No tickets, no pull requests, no waiting on reviews. |
+| **"Deploy it for testers"** | Your prototype goes live on Cloudflare with Stripe in test mode, so real people can try it. |
+| **"Launch"** | Four review councils go through the whole app. Claude fixes what they find, writes the tests and refactors in one pass, then deploys with live keys. |
+
+It moves fast without making a mess because two things are checked by code on every edit, not left to a review: the screens are built with the bundled design skills, and the architecture (`bun run arch`) keeps your product's rules apart from the database and the services.
+
+More: [the idea pipeline](docs/guides/idea-pipeline.md) · [building with Claude Code](docs/guides/claude-code.md)
+
 ## Guides
 
 | Guide | What it covers |
@@ -84,9 +96,10 @@ The full walkthrough, including how to make the project yours, is in [Getting st
 | [Email with Resend](docs/guides/email.md) | Send sign-in codes for real |
 | [GitHub and Google sign-in](docs/guides/oauth.md) | Add the social sign-in buttons |
 | [Billing with Stripe](docs/guides/billing.md) | Plans, checkout, the portal, the webhook, and adding a plan |
+| [Files and uploads](docs/guides/storage.md) | Store uploads in R2 and serve them from `/files` |
 | [Deploy to Cloudflare](docs/guides/deploy.md) | First deploy, secrets, migrations and a custom domain |
 | [How the code is built](docs/guides/architecture.md) | Core, adapters, wiring, and where a new feature goes |
-| [Building with Claude Code](docs/guides/claude-code.md) | The skills, agents, hooks and councils in `.claude/` |
+| [Building with Claude Code](docs/guides/claude-code.md) | How Claude builds, shares and hardens your app, and what is in `.claude/` |
 | [Troubleshooting](docs/guides/troubleshooting.md) | Fixes for the problems people hit most |
 
 ## Everyday commands
@@ -96,8 +109,10 @@ The full walkthrough, including how to make the project yours, is in [Getting st
 | `bun run dev` | Runs the app at http://localhost:5173 and sets up the local database |
 | `bun run test` | Runs the tests |
 | `bun run typecheck` | Checks the TypeScript |
-| `bun run lint` | Checks code style and the architecture rules |
-| `bun run check` | All three of the above, the same as CI |
+| `bun run lint` | Checks code style |
+| `bun run arch` | Checks the architecture: layers and command-query separation |
+| `bun run check` | All four of the above, the same as CI |
+| `bun run check:launch` | `check`, a production build and a dependency audit. Run it before you go live |
 | `bun run db:generate` | Writes a migration after you change `src/db/schema.ts` |
 | `bun run db:local` | Applies new migrations to your local database |
 | `bun run db:reset` | Wipes the local database and starts over |
@@ -110,6 +125,7 @@ The full walkthrough, including how to make the project yours, is in [Getting st
 | Framework | [vinext](https://www.npmjs.com/package/vinext) (the Next.js App Router API on Vite) with React 19 server components and server actions |
 | Hosting | [Cloudflare Workers](https://workers.cloudflare.com) |
 | Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite) with [Drizzle ORM](https://orm.drizzle.team) |
+| Files | [Cloudflare R2](https://developers.cloudflare.com/r2/) |
 | Auth | [Better Auth](https://www.better-auth.com) with email one-time codes, plus optional GitHub and Google |
 | Email | [Resend](https://resend.com) |
 | Payments | [Stripe](https://stripe.com) Checkout, customer portal and webhooks |
@@ -121,20 +137,21 @@ The full walkthrough, including how to make the project yours, is in [Getting st
 ```
 src/
   core/        Your product's rules. Plain TypeScript, no database or framework.
-  adapters/    The outside world: D1, Resend, Stripe, Better Auth.
-  app/         Pages, server actions and API routes.
+  adapters/    The outside world: D1, R2, Resend, Stripe, Better Auth.
+  app/         Pages, server actions and API routes. They reach adapters only through wire().
   billing/     plans.ts, the one place plans are defined.
   db/          schema.ts, the database tables.
   wiring.ts    Connects core to adapters. Pages call wire().
 migrations/    SQL made by `bun run db:generate`.
+scripts/       arch.mjs (the architecture check) and local-db.ts.
 docs/guides/   The guides linked above.
-.claude/       Skills, agents and hooks for Claude Code.
+.claude/       Skills, four small hooks and the review councils for Claude Code.
 CLAUDE.md      The project rules Claude Code reads first.
 ```
 
 ## Secrets
 
-`.dev.vars` holds your keys and is in `.gitignore`. Only `.dev.vars.example`, which has no real values, goes into Git. In production, secrets live in Cloudflare and you set them with `bunx wrangler secret put`. Once you run `node .claude/bin/kit install`, the pre-commit hook blocks commits that contain anything shaped like a live key.
+`.dev.vars` holds your keys and is in `.gitignore`. Only `.dev.vars.example`, which has no real values, goes into Git. In production, secrets live in Cloudflare and you set them with `bunx wrangler secret put`. `bun install` turns on a pre-commit hook that blocks commits containing anything shaped like a live key, or that break the architecture rules.
 
 ## Contributing
 

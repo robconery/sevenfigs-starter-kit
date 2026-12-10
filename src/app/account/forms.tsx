@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useRef, useState } from "react";
 import { authClient } from "../lib/auth-client";
 import { deleteAccountAction, renameAction, type FormState } from "./actions";
 
@@ -10,6 +11,76 @@ function Message({ state }: { state: FormState }) {
     <p role={state.ok ? "status" : "alert"} className={`text-sm ${state.ok ? "text-good" : "text-bad"}`}>
       {state.message}
     </p>
+  );
+}
+
+/**
+ * The profile picture: shows it, uploads a new one to /account/avatar (stored in R2)
+ * and removes it. Copy this for any other upload.
+ */
+export function AvatarForm({ image, initial }: { image: string | null; initial: string }) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState<"saving" | "removing" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send(method: "POST" | "DELETE", body?: File) {
+    setBusy(method === "POST" ? "saving" : "removing");
+    setError(null);
+    try {
+      const res = await fetch("/account/avatar", { method, body });
+      const result = (await res.json()) as { ok: boolean; message: string };
+      if (result.ok) router.refresh();
+      else setError(result.message);
+    } catch {
+      setError("We couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setBusy(null);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">Picture</p>
+      <div className="flex items-center gap-4">
+        <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-sunk text-lg font-semibold text-ink-2 outline -outline-offset-1 outline-ink/10">
+          {image ? (
+            <img src={image} alt="" className="size-full object-cover" />
+          ) : (
+            <span aria-hidden>{initial}</span>
+          )}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={input}
+            id="avatar"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void send("POST", file);
+            }}
+          />
+          <button type="button" disabled={busy !== null} className="btn-secondary" onClick={() => input.current?.click()}>
+            {busy === "saving" ? "Uploading…" : image ? "Change picture" : "Add a picture"}
+          </button>
+          {image && (
+            <button type="button" disabled={busy !== null} className="btn text-ink-2 hover:bg-sunk hover:text-ink" onClick={() => void send("DELETE")}>
+              {busy === "removing" ? "Removing…" : "Remove"}
+            </button>
+          )}
+        </div>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-bad">
+          {error}
+        </p>
+      ) : (
+        <p className="text-sm text-ink-3">PNG, JPEG, WebP or GIF, up to 2 MB.</p>
+      )}
+    </div>
   );
 }
 

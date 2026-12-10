@@ -1,4 +1,3 @@
-import { verifyStripeSignature } from "@/adapters/stripe/signature";
 import type { StripeEvent } from "@/core/billing/model";
 import { wire } from "@/wiring";
 
@@ -10,11 +9,9 @@ import { wire } from "@/wiring";
 export async function POST(req: Request) {
   const app = wire();
   const body = await req.text();
-  if (!(await verifyStripeSignature(body, req.headers.get("stripe-signature"), app.webhookSecret))) {
+  if (!(await app.verifyStripeSignature(body, req.headers.get("stripe-signature")))) {
     return new Response("Invalid signature", { status: 400 });
   }
-  const event = JSON.parse(body) as StripeEvent & { id?: string };
-  const outcome = await app.applyStripeEvent.execute(event);
-  if (outcome === "unknown-customer") console.warn(`[stripe] ${event.type} ${event.id ?? ""} is for a customer we don't know`);
-  return Response.json({ received: true, outcome });
+  await app.applyStripeEvent.execute(JSON.parse(body) as StripeEvent);
+  return Response.json({ received: true });
 }

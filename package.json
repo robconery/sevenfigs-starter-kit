@@ -1,6 +1,6 @@
 {
   "name": "starter-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A small SaaS app on Cloudflare Workers: email sign-in, Stripe subscriptions and an account page, ready to ship.",
   "license": "MIT",
   "repository": {
@@ -11,6 +11,7 @@
   "type": "module",
   "packageManager": "bun@1.4.3",
   "scripts": {
+    "prepare": "git config core.hooksPath .claude/githooks || true",
     "predev": "bun run db:local",
     "dev": "vite dev --port 5173 --strictPort",
     "build": "vite build",
@@ -21,7 +22,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "bun run typecheck && bun run lint && bun run test",
+    "arch": "node scripts/arch.mjs",
+    "check": "bun run typecheck && bun run lint && bun run arch && bun run test",
+    "check:launch": "bun run check && bun run build && bun audit --audit-level=high",
     "db:generate": "drizzle-kit generate",
     "db:local": "bun scripts/local-db.ts",
     "db:reset": "bun scripts/local-db.ts --reset"

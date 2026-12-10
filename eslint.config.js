@@ -19,7 +19,9 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    // Hexagonal-lite: core is pure. No I/O, framework or UI imports.
+    // Hexagonal-lite, as your editor sees it. `bun run arch` (scripts/arch.mjs) is the full
+    // check: layers, command-query separation, port shapes and the D1 read/write split.
+    // Core is pure: no I/O, framework, SDK or UI imports.
     files: ["src/core/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
@@ -31,7 +33,23 @@ export default tseslint.config(
             { group: ["react", "react/*", "react-dom", "react-dom/*"], message: "core is pure: UI lives in src/app." },
             { group: ["vinext", "vinext/*", "next", "next/*"], message: "core is pure: the framework lives in src/app." },
             { group: ["node:*", "fs", "path", "child_process", "http", "https", "os", "crypto"], message: "core is pure: ask for a port instead." },
+            { group: ["better-auth", "better-auth/*", "stripe", "stripe/*", "resend", "resend/*"], message: "core is pure: SDKs live in their adapter, behind a port." },
             { group: ["**/adapters/**", "**/app/**", "**/db/**", "**/wiring"], message: "core depends on nothing outside core." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The driving side reaches adapters only through wire().
+    files: ["src/app/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["**/adapters/**", "**/db/**"], message: "call wire() from src/wiring.ts and use what it returns." },
+            { group: ["drizzle-orm", "drizzle-orm/*", "stripe", "resend", "cloudflare:*"], message: "that belongs in an adapter, reached through wire()." },
           ],
         },
       ],

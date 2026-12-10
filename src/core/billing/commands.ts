@@ -1,33 +1,22 @@
-import { effectivePlan, syncFromEvent, type StripeEvent } from "./model";
-import type { PaymentGateway, Subscriptions } from "./ports";
+import type { Logger } from "../shared/ports";
+import { BillingOff, syncFromEvent, type StripeEvent } from "./model";
+import type { BillingPortal, Checkout, SubscriptionLookup, SubscriptionWriter } from "./ports";
 
-/** Billing has no keys, or the plan has no price id. The account page explains it. */
-export class BillingOff extends Error {
-  constructor(reason = "Billing isn't set up yet.") {
-    super(reason);
-  }
-}
+/** Plan id -> Stripe price id, for plans that have one configured. */
+type PriceIds = Record<string, string>;
 
-type Billing = {
-  subscriptions: Subscriptions;
-  /** Null when Stripe keys are missing. */
-  gateway: PaymentGateway | null;
-  /** Plan id -> Stripe price id, for plans that have one configured. */
-  priceIds: Record<string, string>;
-  freePlan: string;
-};
-
-/** Sends someone to Stripe Checkout for a plan. Makes their Stripe customer the first time. */
+/** Sends someone to Stripe Checkout for a plan. Makes their Stripe customer the first time. Resolves with the checkout URL. */
 export class StartCheckout {
-  constructor(private readonly b: Billing) {}
+  /** `gateway` is null when Stripe keys are missing. */
+  constructor(private readonly d: { lookup: SubscriptionLookup; subscriptions: SubscriptionWriter; gateway: Checkout | null; priceIds: PriceIds }) {}
 
   async execute(input: { userId: string; email: string; name: string; planId: string; origin: string }): Promise<string> {
-    const { gateway, subscriptions, priceIds } = this.b;
+    const { gateway, lookup, subscriptions, priceIds } = this.d;
     if (!gateway) throw new BillingOff();
     const priceId = priceIds[input.planId];
     if (!priceId) throw new BillingOff(`The ${input.planId} plan has no Stripe price yet.`);
 
-    let customerId = (await subscriptions.forUser(input.userId))?.stripeCustomerId;
+    let customerId = (await lookup.forUser(input.userId))?.stripeCustomerId;
     if (!customerId) {
       customerId = await gateway.createCustomer({ userId: input.userId, email: input.email, name: input.name });
       await subscriptions.link(input.userId, customerId);
@@ -42,47 +31,32 @@ export class StartCheckout {
   }
 }
 
-/** Sends a paying customer to Stripe's portal to change card, plan or cancel. */
+/** Sends a paying customer to Stripe's portal to change card, plan or cancel. Resolves with the portal URL. */
 export class OpenBillingPortal {
-  constructor(private readonly b: Billing) {}
+  constructor(private readonly d: { lookup: SubscriptionLookup; gateway: BillingPortal | null }) {}
 
   async execute(input: { userId: string; origin: string }): Promise<string> {
-    if (!this.b.gateway) throw new BillingOff();
-    const record = await this.b.subscriptions.forUser(input.userId);
+    if (!this.d.gateway) throw new BillingOff();
+    const record = await this.d.lookup.forUser(input.userId);
     if (!record) throw new BillingOff("There's no billing account yet. Pick a plan first.");
-    return this.b.gateway.portalUrl({ customerId: record.stripeCustomerId, returnUrl: `${input.origin}/account` });
+    return this.d.gateway.portalUrl({ customerId: record.stripeCustomerId, returnUrl: `${input.origin}/account` });
   }
 }
 
-/** Applies a verified Stripe webhook event. Returns what happened, for the log. */
+/** Applies a verified Stripe webhook event. Events we do not act on are skipped. */
 export class ApplyStripeEvent {
-  constructor(private readonly b: Billing) {}
+  constructor(
+    private readonly d: { lookup: SubscriptionLookup; subscriptions: SubscriptionWriter; priceIds: PriceIds; freePlan: string; log: Logger },
+  ) {}
 
-  async execute(event: StripeEvent): Promise<"applied" | "ignored" | "unknown-customer"> {
-    const planFor = (priceId: string) => Object.entries(this.b.priceIds).find(([, p]) => p === priceId)?.[0] ?? null;
-    const change = syncFromEvent(event, planFor, this.b.freePlan);
-    if (!change) return "ignored";
-    return (await this.b.subscriptions.sync(change)) ? "applied" : "unknown-customer";
+  async execute(event: StripeEvent): Promise<void> {
+    const planFor = (priceId: string) => Object.entries(this.d.priceIds).find(([, p]) => p === priceId)?.[0] ?? null;
+    const change = syncFromEvent(event, planFor, this.d.freePlan);
+    if (!change) return;
+    if (!(await this.d.lookup.userIdForCustomer(change.customerId))) {
+      this.d.log.warn("stripe event for a customer we don't know", { type: event.type });
+      return;
+    }
+    await this.d.subscriptions.sync(change);
   }
-}
-
-export type BillingView = {
-  planId: string;
-  status: string;
-  renewsAt: Date | null;
-  cancelAtPeriodEnd: boolean;
-  canManage: boolean;
-};
-
-/** What the account page shows about someone's plan. */
-export async function billingFor(userId: string, b: Pick<Billing, "subscriptions" | "freePlan">): Promise<BillingView> {
-  const record = await b.subscriptions.forUser(userId);
-  if (!record) return { planId: b.freePlan, status: "none", renewsAt: null, cancelAtPeriodEnd: false, canManage: false };
-  return {
-    planId: effectivePlan(record.plan, record.status, b.freePlan),
-    status: record.status,
-    renewsAt: record.currentPeriodEnd,
-    cancelAtPeriodEnd: record.cancelAtPeriodEnd,
-    canManage: record.stripeSubscriptionId !== null,
-  };
 }

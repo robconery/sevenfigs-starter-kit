@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { emailOTP } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
-import { signInCodeMail } from "../../core/auth/sign-in-code";
+import { signInCodeMail } from "../../core/auth/model";
 import * as schema from "../../db/schema";
 import { appEnv, appName, secret } from "../env";
 import { mailer } from "../email/mailer";

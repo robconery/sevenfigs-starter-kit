@@ -24,13 +24,14 @@ vinext is the Next.js App Router API reimplemented on Vite. Write normal Next.js
 - Server components and actions call `wire()`, then a command or query. No Drizzle, Stripe or Resend in `app/`.
 
 ## Mutations
-- Server Actions for form and button mutations. Each action: check the session → validate input (zod) → `wire().someCommand.execute()` → `revalidatePath` or return a minimal result.
+- Server Actions for form and button mutations. Each action: check the session → validate input (zod) → `wire().someCommand.execute()` → `revalidatePath` or return a minimal result. A command refuses by throwing an error class from core's `model.ts`: catch that class and return its message; rethrow anything else.
+- Pages read through queries: `await wire().projectList.forAccount(id)`. Nothing in `src/app` or `src/components` imports from `src/adapters` or `src/db` (`bun run arch` fails the edit); if a page needs something new, add it to what `wire()` returns.
 - Route handlers (`app/**/route.ts`) only for external callers: Better Auth's handler, OAuth callbacks, the Stripe webhook.
 - The Stripe webhook handler reads the raw body and verifies the signature before it trusts anything.
 - Actions are thin. No business rules in them.
 
 ## Auth and billing in the UI
-- Read the session on the server (Better Auth) and redirect signed-out users from protected layouts. Never trust a user or account id sent by the client.
+- Read the session on the server (`getUser()` / `requireUser()` in `src/app/lib/session.ts`, which ask `wire().currentUser`) and redirect signed-out users from protected layouts. Never trust a user or account id sent by the client.
 - Sign-in is an email one-time code (sent by Resend; printed to the console in dev when there is no key). GitHub and Google buttons show only when their keys are set.
 - Upgrade = a server action that creates a Stripe Checkout session and redirects. Manage billing = a server action that opens the Stripe customer portal. Plans come from `src/billing/plans.ts`; never hard-code prices in components.
 - Plan access is decided on the server from the stored subscription, not from what the checkout redirect says.

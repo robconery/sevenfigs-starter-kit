@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { aSubscription, FakeGateway, FakeSubscriptions, FakeUsers } from "../testing/fakes";
-import { DeleteAccount, RenameUser } from "./commands";
+import { aSubscription, FakeFiles, FakeGateway, FakeSubscriptions, FakeUsers, FixedClock } from "../testing/fakes";
+import { DeleteAccount, RenameUser, SetAvatar } from "./commands";
+import { InvalidAvatar, InvalidName, MAX_AVATAR_BYTES } from "./model";
 
 describe("deleting an account", () => {
   describe("given a live subscription", () => {
     const gateway = new FakeGateway();
     const users = new FakeUsers();
-    const cmd = new DeleteAccount({ users, subscriptions: new FakeSubscriptions([aSubscription()]), gateway });
+    const cmd = new DeleteAccount({ users, subscriptions: new FakeSubscriptions([aSubscription()]), gateway, files: new FakeFiles() });
     it("cancels it in Stripe", async () => {
       await cmd.execute({ userId: "u1" });
       expect(gateway.cancelled).toEqual(["sub_1"]);
@@ -20,7 +21,7 @@ describe("deleting an account", () => {
     it("does not call Stripe", async () => {
       const gateway = new FakeGateway();
       const subscriptions = new FakeSubscriptions([aSubscription({ status: "canceled" })]);
-      await new DeleteAccount({ users: new FakeUsers(), subscriptions, gateway }).execute({ userId: "u1" });
+      await new DeleteAccount({ users: new FakeUsers(), subscriptions, gateway, files: new FakeFiles() }).execute({ userId: "u1" });
       expect(gateway.cancelled).toHaveLength(0);
     });
   });
@@ -28,7 +29,7 @@ describe("deleting an account", () => {
   describe("given a free user", () => {
     it("removes the user", async () => {
       const users = new FakeUsers();
-      await new DeleteAccount({ users, subscriptions: new FakeSubscriptions(), gateway: null }).execute({ userId: "u1" });
+      await new DeleteAccount({ users, subscriptions: new FakeSubscriptions(), gateway: null, files: new FakeFiles() }).execute({ userId: "u1" });
       expect(users.deleted).toEqual(["u1"]);
     });
   });
@@ -44,7 +45,52 @@ describe("renaming", () => {
   });
   describe("given a blank name", () => {
     it("refuses it", async () => {
-      expect((await new RenameUser(new FakeUsers()).execute({ userId: "u1", name: "   " })).ok).toBe(false);
+      await expect(new RenameUser(new FakeUsers()).execute({ userId: "u1", name: "   " })).rejects.toBeInstanceOf(InvalidName);
+    });
+  });
+});
+
+describe("setting a profile picture", () => {
+  const png = (bytes = 64) => {
+    const body = new Uint8Array(bytes);
+    body.set([0x89, 0x50, 0x4e, 0x47]);
+    return body.buffer;
+  };
+  const setup = () => {
+    const files = new FakeFiles();
+    const users = new FakeUsers();
+    return { files, users, cmd: new SetAvatar({ files, users, clock: new FixedClock(new Date(1000)) }) };
+  };
+
+  describe("given a PNG", () => {
+    const { files, users, cmd } = setup();
+    it("stores it where the public can fetch it", async () => {
+      await cmd.execute({ userId: "u1", body: png() });
+      expect(files.stored.get("public/avatars/u1")?.contentType).toBe("image/png");
+    });
+    it("points the user at it, with a version so browsers fetch the new one", () => {
+      expect(users.images.get("u1")).toBe("/files/avatars/u1?v=1000");
+    });
+  });
+
+  describe("given a file that only claims to be a picture", () => {
+    it("refuses it", async () => {
+      const body = new TextEncoder().encode("<script>alert(1)</script>").buffer as ArrayBuffer;
+      await expect(setup().cmd.execute({ userId: "u1", body })).rejects.toBeInstanceOf(InvalidAvatar);
+    });
+  });
+
+  describe("given a picture over the size limit", () => {
+    it("stores nothing", async () => {
+      const { files, cmd } = setup();
+      await cmd.execute({ userId: "u1", body: png(MAX_AVATAR_BYTES + 1) }).catch(() => {});
+      expect(files.stored.size).toBe(0);
+    });
+  });
+
+  describe("given a user id that is not a safe file name", () => {
+    it("refuses it", async () => {
+      await expect(setup().cmd.execute({ userId: "../u1", body: png() })).rejects.toBeInstanceOf(InvalidAvatar);
     });
   });
 });

@@ -5,6 +5,14 @@ description: The app's BDD test style with Vitest. Load before writing or changi
 
 # BDD testing
 
+## When to write what
+| Phase | Write specs for | Skip for now |
+|---|---|---|
+| Build (prototype) | rules in `model.ts` that are easy to get wrong: money, dates, limits, permissions. Keep every spec that already exists green | adapters, pages, wiring, exhaustive cases |
+| Harden (before launch, the `harden` skill) | every acceptance criterion in the spec, every council finding (repro → failing spec → fix), D1 queries and writers, unhappy paths around money and access | nothing |
+
+The architecture is not something specs check: `bun run arch` does that on every edit.
+
 ## Rules
 - Given / when / then via nested `describe`. `it` is the "then".
 - **One `expect` per `it`.** Need two facts? Two `it`s sharing the same setup.
@@ -36,14 +44,14 @@ describe("given an account on the free plan with three projects", () => {
 ```
 
 ## Builders and fakes
-- Test data builders in `test/builders/` (`anAccount()`, `aProject()`), sensible defaults, fluent `.with*()`.
-- Fakes in `test/fakes/` (`FixedClock`, `SequentialIds`, `InMemoryProjectWriter`, `RecordingMailer`). One fake per port, reused everywhere.
+- Fakes and test data builders live in `src/core/testing/` (`FakeSubscriptions`, `FixedClock`, `RecordingLogger`, `aSubscription()`). Builders have sensible defaults and take overrides.
+- One fake per port, reused everywhere. One fake class may stand in for a lookup and a writer on the same rows.
 - A fake must behave like the real adapter on the cases that matter (unique constraints, not-found). Otherwise the test lies.
 
 ## Where tests live
 | Kind | Location | Runs on |
 |---|---|---|
-| Domain rules and commands | next to the code: `src/core/<feature>/*.spec.ts` | plain Vitest, fakes only |
+| Domain rules and commands | next to the code: `src/core/<feature>/*.spec.ts` | plain Vitest, fakes only. A command that refuses throws: `await expect(cmd.execute(x)).rejects.toBeInstanceOf(PlanLimitReached)` |
 | Adapters that wrap an SDK (email, Stripe webhook) | `src/adapters/<tech>/*.spec.ts` | plain Vitest, the SDK's HTTP layer faked |
 | D1 adapters and queries | `src/adapters/d1/*.spec.ts` | a real SQLite with the migrations applied (for example `@cloudflare/vitest-pool-workers` with `applyD1Migrations`) |
 | UI components | `*.spec.tsx` | Vitest + Testing Library |

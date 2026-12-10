@@ -1,7 +1,7 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
 // Everything the Worker can reach. Change `name` before your first deploy;
-// it becomes the Worker name and the D1 database name.
+// it becomes the Worker name, and the D1 database and R2 bucket names start with it.
 export default defineConfig({
   worker: defineWorker({
     name: "starter-kit",
@@ -17,6 +17,8 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1({ name: "starter-kit" }),
+      // File storage: uploads and anything you serve from /files. See docs/guides/storage.md.
+      FILES: bindings.r2({ name: "starter-kit-files" }),
       APP_NAME: bindings.secret(),
       BETTER_AUTH_SECRET: bindings.secret(),
       BETTER_AUTH_URL: bindings.secret(),

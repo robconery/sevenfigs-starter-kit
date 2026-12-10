@@ -34,12 +34,16 @@ export type Db = ReturnType<typeof drizzle<typeof schema>>;
 ```
 
 ## Adapters (CQS, no repositories)
+`bun run arch` enforces this section (rule `d1-cqs`): every class here `implements` an interface from `src/core`, and a class either reads (`select`, `db.query.*`) or writes (`insert`, `update`, `delete`, `batch`), never both. Write methods return `Promise<void>` or an id.
 - **Query adapter** = one class implementing one core query interface. Select exactly the columns the screen needs. Use the `db.query.*` relational API or `select().from().leftJoin()`.
-- **Command-side port adapter** = one class per narrow port (`D1ProjectWriter`). Multi-statement writes go in `db.batch([...])`.
+- **Writer** = one class per narrow write port (`D1ProjectWriter`). Multi-statement writes go in `db.batch([...])`.
+- **Lookup** = a read a command needs before it acts (`D1SubscriptionLookup`). Its own class and its own port, separate from the writer.
+- Need to know whether a write hit a row? Look it up first through a lookup port; don't return a flag from the write.
 - ❌ No `BaseRepository`, no generic `findById/save` helpers, no exposing `Db` outside `adapters/d1` and `wiring.ts`.
 - Map rows to core types in the adapter. Core never sees Drizzle types.
 - Every query that belongs to an account filters by that account's id. Ids from the client are claims, not proof.
 
 ## Testing
-- D1 adapter specs need a real SQLite with the migrations applied (for example `@cloudflare/vitest-pool-workers` with `readD1Migrations` + `applyD1Migrations`). Add their folder to `vitest.config.ts`.
+- D1 adapter specs are written in the hardening pass, not while prototyping (see `bdd-testing`).
+- They need a real SQLite with the migrations applied (for example `@cloudflare/vitest-pool-workers` with `readD1Migrations` + `applyD1Migrations`). Add their folder to `vitest.config.ts`.
 - Seed with builders, then BDD given/when/then, one assertion per test (see `bdd-testing`).

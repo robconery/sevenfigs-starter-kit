@@ -4,7 +4,7 @@ Thanks for helping. This kit stays small on purpose: it holds what nearly every 
 
 ## Before you start
 
-- For a bug, [open an issue](https://github.com/robconery/sevenfigs-starter-kit/issues/new/choose) with the steps to reproduce it.
+- For a bug, [open an issue](https://github.com/robconery/sevenfigs-starter-kit/issues/new) with the steps to reproduce it.
 - For a feature, open an issue first and describe the problem it solves, so nobody spends an evening on a pull request that won't merge.
 - For a security problem, follow [SECURITY.md](SECURITY.md) instead of opening an issue.
 
@@ -15,7 +15,6 @@ git clone https://github.com/<you>/sevenfigs-starter-kit.git
 cd sevenfigs-starter-kit
 bun install
 cp .dev.vars.example .dev.vars
-node .claude/bin/kit install
 bun run dev
 ```
 

@@ -1,13 +1,13 @@
 ---
 name: pm
-description: The project manager. Load at the start and end of every task, and whenever anything is decided - architecture, data, spec, feature, bug fix, tooling, process. Logs decisions to docs/decisions.md, keeps docs/ accurate, audits the spec for completeness, tracks docs/plan.md, and enforces trunk-based development.
+description: The project manager. Load at the start and end of every task, and whenever anything is decided - architecture, data, spec, feature, bug fix, tooling, process. Logs decisions to docs/decisions.md, keeps docs/ accurate, audits the spec for completeness, tracks docs/plan.md, and keeps work on main (trunk-based, tracked locally, no GitHub issues).
 ---
 
 # PM
 
 In a new project with no `docs/spec.md`, run the `idea-pipeline` skill first. It writes the spec and plan; pick up from there.
 
-Light process. No Agile/Scrum ceremony. Decide, log, build small, keep main green, keep the docs true.
+Light process. No Agile/Scrum ceremony, no tickets. Decide, log, build small, show it, keep the docs true. The aim is a prototype in front of people fast; the full review waits for the `harden` skill.
 
 ## docs/ tells the story
 | File | Holds |
@@ -15,8 +15,8 @@ Light process. No Agile/Scrum ceremony. Decide, log, build small, keep main gree
 | `docs/README.md` | Index + one paragraph on where the project is now |
 | `docs/spec.md` | What the app is and does (source of truth) |
 | `docs/architecture.md` | How it's built |
-| `docs/plan.md` | Sprint roadmap + work items, each linked to its GitHub epic / sub-issue |
-| GitHub issues | The work record: epics, sub-issues, session comments (see the `orchestrator` skill) |
+| `docs/plan.md` | Sprint roadmap + work items with their acceptance criteria and status. This is the tracker: there are no GitHub issues |
+| `docs/hardening.md` | The findings list from the hardening pass (the `harden` skill writes it) |
 | `docs/decisions.md` | Append-only log of every decision |
 
 All project docs live in `docs/`. Any file in this table that doesn't exist yet: create it the first time you need it, with a heading and nothing invented.
@@ -48,7 +48,7 @@ A complete spec has:
 - Features, each with **acceptance criteria** (given/when/then, so they map to BDD tests)
 - Key screens and flows
 - Data it keeps (and for how long)
-- Plans and billing: what each plan in `src/billing/plans.ts` unlocks
+- How it makes money: who pays, what for, the price, and what each plan in `src/billing/plans.ts` unlocks
 - Non-functional: performance, privacy, accessibility, security
 - How we know it works (success measures)
 - Risks
@@ -59,33 +59,31 @@ Don't invent answers. Gaps go to Open questions and get asked.
 After every spec audit or spec change, hand off to `product-design` for a delight pass.
 
 ## Plan (`docs/plan.md`)
-- One line per work item: `- [ ] P-NNN · <small, shippable thing> · <status> · #<issue>` (status: todo / doing / done / blocked). Every item is also a sub-issue on the sprint epic with the same acceptance criteria.
-- Each item small enough to merge to main in a day or less.
+- Sprints in order, each with a one-line goal, `Needs:` and a status. The first sprint is the smallest thing that can earn money.
+- One line per work item: `- [ ] P-NNN · <small thing someone can see> · <status>` (status: todo / doing / done / blocked), with its acceptance criteria as given/when/then lines under it.
+- Each item small enough to land on main the same day.
+- A sprint built in parallel lists its parts under it (part, items, files it owns).
 - Link items to spec features and decisions (`→ D-012`).
 - Update the status when work starts and when it lands.
 
 ## Trunk-based development
-- `main` is the trunk. Always green, always deployable.
-- Feature work: one branch per sprint (`sprint/NN-name`), sized to finish in about a day, merged after the review gate. Full process: `.claude/skills/orchestrator/orchestration.md`.
-- Docs-only or tooling changes outside a sprint go on a short `chore/<what>` branch.
-- Small commits at every phase gate and during build.
+- `main` is the trunk and where the work happens. Keep it running; broken main = stop and fix first, and log it as a `bug` decision.
+- No pull requests, no issues, no review rounds while building. The architecture check (`bun run arch`) and the git hooks are the guard.
+- Small commits: `<type>: <what>` (feat, fix, docs, refactor, test, chore, perf, style). Mention `D-NNN` / `P-NNN` when relevant.
 - Unfinished features hide behind a flag (a simple config or env flag), not a long-lived branch.
-- Fan-out agents: each works in its own worktree off the sprint branch and merges back the same day.
-- Broken main = stop and fix first. Log it as a `bug` decision.
-- Commit messages: `<type>: <what>` (feat, fix, docs, refactor, test, chore). Mention `D-NNN` / `P-NNN` when relevant.
-- Open branches older than a day: flag them with ⚠️.
+- Parallel builders work in their own worktree and are merged back into `main` the same day.
+- GitHub is a backup: offer to push when commits are waiting. It is required only at launch (the `harden` skill).
 
 ## Every task
-**Start:** read `docs/README.md` + the relevant `plan.md` item → mark it `doing` (flip the issue to `status: in-progress`, post 🟢) → spec audit if it's a feature → `product-design` just-in-time pass.
-**During:** each decision → log it, and post 📝 on the issue.
+**Start:** read `docs/README.md` + the relevant `plan.md` item → mark it `doing` → spec audit if it's a feature → `product-design` just-in-time pass.
+**During:** each decision → log it.
 **End:**
 1. `plan.md` status updated
 2. Decisions logged
 3. `spec.md` / `architecture.md` updated if behaviour or structure changed
 4. `docs/README.md` "where we are now" refreshed
-5. Tests green → commit (sprint commits are pre-authorized by the orchestration doc; anything else only when the human says)
+5. `bun run check` green → commit (sprint commits are pre-authorized by the orchestration doc; anything else only when the human says)
 
 ## Fan-out
-- Sub-agents **don't** edit `docs/decisions.md` or `docs/plan.md` (avoids merge clashes; the edit hook enforces it).
-- They list decisions in their report as `DECISION: <type> · <one line> · why`.
-- The lead (orchestrator) logs them and updates the plan.
+- Builders **don't** edit `docs/decisions.md` or `docs/plan.md` (avoids merge clashes). They list what they decided in their report.
+- The main session logs the decisions and updates the plan.

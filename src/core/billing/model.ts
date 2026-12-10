@@ -1,3 +1,12 @@
+import type { BillingView } from "./queries";
+
+/** Billing has no keys, or the plan has no price id. The account page explains it. */
+export class BillingOff extends Error {
+  constructor(reason = "Billing isn't set up yet.") {
+    super(reason);
+  }
+}
+
 /** What we keep about a user's subscription. No row means the free plan. */
 export type SubscriptionRecord = {
   userId: string;
@@ -37,6 +46,18 @@ export const SUBSCRIPTION_EVENTS = new Set([
 /** The plan someone actually has: a lapsed or cancelled subscription drops them to free. */
 export function effectivePlan(plan: string, status: string, freePlan: string): string {
   return PAID.has(status) ? plan : freePlan;
+}
+
+/** What the account page shows for a subscription row. No row means the free plan. */
+export function billingView(record: SubscriptionRecord | null, freePlan: string): BillingView {
+  if (!record) return { planId: freePlan, status: "none", renewsAt: null, cancelAtPeriodEnd: false, canManage: false };
+  return {
+    planId: effectivePlan(record.plan, record.status, freePlan),
+    status: record.status,
+    renewsAt: record.currentPeriodEnd,
+    cancelAtPeriodEnd: record.cancelAtPeriodEnd,
+    canManage: record.stripeSubscriptionId !== null,
+  };
 }
 
 type StripeSubscription = {

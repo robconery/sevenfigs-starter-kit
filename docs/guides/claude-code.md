@@ -1,6 +1,17 @@
 # Building with Claude Code
 
-The `.claude/` folder teaches [Claude Code](https://claude.com/claude-code) how this project is built, so it adds features the same way every time: ports in core, adapters outside, specs first, decisions logged. Open the project in Claude Code and describe the feature you want.
+The `.claude/` folder teaches [Claude Code](https://claude.com/claude-code) how this project is built, so it adds features the same way every time: ports in core, adapters outside, commands and queries kept apart, decisions logged. Open the project in Claude Code and describe the feature you want.
+
+## How the work goes
+
+The kit is set up to get a prototype in front of people quickly, without building a mess.
+
+1. **Idea.** The idea pipeline tests your idea, works out how it makes money, and writes the spec and plan.
+2. **Build.** Say "go". Claude builds one sprint at a time, straight on `main`, and shows you something you can click at the end of each. There are no review rounds, no pull requests and no GitHub issues. Two things keep the quality up: the design skills, which Claude must load before it touches any screen, and the architecture check, which runs after every edit.
+3. **Share.** Deploy the prototype for testers whenever you like. Stripe stays on test keys.
+4. **Harden.** When you are ready for real users, say "launch". Four review councils go through the whole app, Claude fixes and refactors everything they find in one pass and writes the tests, and a stricter gate has to pass before the deploy.
+
+GitHub is a backup. Claude offers to push when commits are waiting, and it is only required at launch.
 
 ## What Claude reads
 
@@ -16,34 +27,23 @@ The `.claude/` folder teaches [Claude Code](https://claude.com/claude-code) how 
 | `vinext-react` | Building routes, pages, server actions or client components |
 | `drizzle-d1` | Changing the schema, writing migrations or D1 adapters |
 | `cloudflare` | Touching bindings, secrets, `cloudflare.config.ts` or deploys |
-| `orchestrator` | Only when you say go. It runs the sprint plan in `docs/plan.md` with the agents below |
+| `design-taste-frontend`, `interface-design` | Before any UI work, so screens look finished from the first sprint |
+| `orchestrator` | Only when you say go. It builds the sprint plan in `docs/plan.md` |
+| `harden` | Only when you say launch. The full review, test and refactor pass |
 
 ## Hooks
 
-The hooks in `.claude/hooks/` run around Claude's tool calls and enforce the rules. They keep secrets out of commits, and check that the right skill is loaded for the work. When a hook blocks Claude, the message says why. Fix the cause rather than working around it.
+The hooks in `.claude/hooks/` run around Claude's tool calls and enforce the rules. They check that the design skills are loaded before UI work, and run the architecture check (`bun run arch`) after every edit and before Claude finishes a turn. If an edit breaks a layer rule or mixes a command with a query, Claude is told at once and fixes it. When a hook blocks Claude, the message says why. Fix the cause rather than working around it.
 
 For UI work, the edit hook asks for the design skills listed in `UI_SKILLS` in `.claude/hooks/lib.mjs`, if you have them installed. Edit that list to match the skills you use.
 
-Turn on the matching Git hooks once per clone:
+There are four of them, each a few lines of JavaScript: one at session start, one before UI edits, one after edits and one when Claude finishes. Git has one more, a pre-commit hook that `bun install` turns on.
 
-```bash
-node .claude/bin/kit install
-```
+## The builder and the councils
 
-## Agents and councils
+Most sprints Claude builds itself. When a sprint has parts that don't touch the same files, it can start `builder` agents (`.claude/agents/builder.md`), one per part, each working in its own Git worktree, and merge their work back into `main`. This uses Claude Code's own subagents; there is nothing extra to install.
 
-For bigger pieces of work, the kit has a sprint team in `.claude/agents/`:
-
-| Agent | Job |
-| --- | --- |
-| `architect` | Writes the ports, types, schema and stubs for a sprint. Never writes behaviour |
-| `tester` | Writes failing given/when/then specs from the acceptance criteria |
-| `builder` | Makes one slice's failing specs pass, inside the files it owns |
-| `reviewer` | Reviews a sprint's diff through one lens: security, performance, quality or design |
-
-`.claude/bin/kit` starts each agent as a headless Claude Code session in its own worktree and tracks the work as GitHub issues. Run `node .claude/bin/kit` with no arguments to see every command. It needs Node 22+, Git, the GitHub CLI (`gh`), Bun and Claude Code.
-
-There are also four review councils. Ask for one by name ("run the security council on this branch") and you get a review where every finding comes with a repro:
+Four review councils do the hardening pass. You can also ask for one by name at any time ("run the security council") and you get a review where every finding comes with a repro:
 
 - `security-council`: access control, injection, secrets, webhooks, rate limits
 - `performance-council`: N+1 queries, caching, unbounded queries, indexes
@@ -51,6 +51,10 @@ There are also four review councils. Ask for one by name ("run the security coun
 - `chaos-council`: time zones, numbers, Unicode, boundaries, outside services failing
 
 Their checklists are in `.claude/councils/` and the three reviewer voices in `.claude/members/`.
+
+## Where the work is tracked
+
+In the project, not on GitHub: `docs/plan.md` holds the sprints and their work items, `docs/decisions.md` holds every decision, and `docs/hardening.md` holds the review findings once you harden.
 
 ## A good first prompt
 

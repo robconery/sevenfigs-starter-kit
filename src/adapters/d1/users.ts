@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Users } from "../../core/account/ports";
-import type { CodeThrottle } from "../../core/auth/sign-in-code";
+import type { CodeThrottle } from "../../core/auth/ports";
 import { user, verification } from "../../db/schema";
 
 export class D1Users implements Users {
@@ -9,6 +9,10 @@ export class D1Users implements Users {
 
   async rename(userId: string, name: string) {
     await this.db.update(user).set({ name, updatedAt: new Date() }).where(eq(user.id, userId));
+  }
+
+  async setImage(userId: string, url: string | null) {
+    await this.db.update(user).set({ image: url, updatedAt: new Date() }).where(eq(user.id, userId));
   }
 
   async delete(userId: string) {

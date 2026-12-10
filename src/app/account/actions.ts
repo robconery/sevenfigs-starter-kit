@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { BillingOff } from "@/core/billing/commands";
+import { InvalidName } from "@/core/account/model";
+import { BillingOff } from "@/core/billing/model";
 import { wire } from "@/wiring";
 import { origin, requireUser } from "../lib/session";
 
@@ -10,8 +11,12 @@ export type FormState = { ok: boolean; message: string } | null;
 
 export async function renameAction(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
-  const result = await wire().renameUser.execute({ userId: user.id, name: String(form.get("name") ?? "") });
-  if (!result.ok) return { ok: false, message: result.error };
+  try {
+    await wire().renameUser.execute({ userId: user.id, name: String(form.get("name") ?? "") });
+  } catch (err) {
+    if (err instanceof InvalidName) return { ok: false, message: err.message };
+    throw err;
+  }
   revalidatePath("/account");
   return { ok: true, message: "Saved." };
 }

@@ -9,7 +9,7 @@ export const metadata = { title: "Dashboard" };
 // The signed-in home. This is where your app goes.
 export default async function Dashboard() {
   const user = await requireUser();
-  const billing = await wire().billingFor(user.id);
+  const billing = await wire().billingSummary.forUser(user.id);
   const plan = planById(billing.planId);
   const first = user.name?.split(" ")[0];
   return (

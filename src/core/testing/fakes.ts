@@ -1,9 +1,11 @@
 import type { Users } from "../account/ports";
 import type { SubscriptionRecord, SubscriptionSync } from "../billing/model";
-import type { PaymentGateway, Subscriptions } from "../billing/ports";
+import type { PaymentGateway, SubscriptionLookup, SubscriptionWriter } from "../billing/ports";
+import type { FileUpload, FileWriter } from "../files/ports";
+import type { Clock, Logger } from "../shared/ports";
 
-/** In-memory subscription rows. */
-export class FakeSubscriptions implements Subscriptions {
+/** In-memory subscription rows. One fake stands in for the lookup and the writer. */
+export class FakeSubscriptions implements SubscriptionLookup, SubscriptionWriter {
   rows = new Map<string, SubscriptionRecord>();
 
   constructor(seed: SubscriptionRecord[] = []) {
@@ -11,6 +13,9 @@ export class FakeSubscriptions implements Subscriptions {
   }
   async forUser(userId: string) {
     return this.rows.get(userId) ?? null;
+  }
+  async userIdForCustomer(customerId: string) {
+    return [...this.rows.values()].find((r) => r.stripeCustomerId === customerId)?.userId ?? null;
   }
   async link(userId: string, customerId: string) {
     this.rows.set(userId, {
@@ -25,7 +30,7 @@ export class FakeSubscriptions implements Subscriptions {
   }
   async sync(c: SubscriptionSync) {
     const row = [...this.rows.values()].find((r) => r.stripeCustomerId === c.customerId);
-    if (!row) return false;
+    if (!row) return;
     Object.assign(row, {
       stripeSubscriptionId: c.subscriptionId,
       plan: c.plan,
@@ -33,7 +38,6 @@ export class FakeSubscriptions implements Subscriptions {
       currentPeriodEnd: c.currentPeriodEnd,
       cancelAtPeriodEnd: c.cancelAtPeriodEnd,
     });
-    return true;
   }
 }
 
@@ -61,12 +65,44 @@ export class FakeGateway implements PaymentGateway {
 
 export class FakeUsers implements Users {
   names = new Map<string, string>();
+  images = new Map<string, string | null>();
   deleted: string[] = [];
+  async setImage(userId: string, url: string | null) {
+    this.images.set(userId, url);
+  }
   async rename(userId: string, name: string) {
     this.names.set(userId, name);
   }
   async delete(userId: string) {
     this.deleted.push(userId);
+  }
+}
+
+/** In-memory file storage. */
+export class FakeFiles implements FileWriter {
+  stored = new Map<string, FileUpload>();
+  async put(file: FileUpload) {
+    this.stored.set(file.key, file);
+  }
+  async remove(key: string) {
+    this.stored.delete(key);
+  }
+}
+
+/** Keeps what was logged, so a spec can check it. */
+export class RecordingLogger implements Logger {
+  warnings: string[] = [];
+  info() {}
+  warn(message: string) {
+    this.warnings.push(message);
+  }
+  error() {}
+}
+
+export class FixedClock implements Clock {
+  constructor(private readonly at: Date) {}
+  now() {
+    return this.at;
   }
 }
 

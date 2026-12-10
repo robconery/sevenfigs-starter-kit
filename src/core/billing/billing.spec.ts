@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { aSubscription, FakeGateway, FakeSubscriptions } from "../testing/fakes";
-import { ApplyStripeEvent, billingFor, BillingOff, OpenBillingPortal, StartCheckout } from "./commands";
-import { syncFromEvent, type StripeEvent } from "./model";
+import { aSubscription, FakeGateway, FakeSubscriptions, RecordingLogger } from "../testing/fakes";
+import { ApplyStripeEvent, OpenBillingPortal, StartCheckout } from "./commands";
+import { BillingOff, billingView, syncFromEvent, type StripeEvent } from "./model";
 
 const priceIds = { pro: "price_pro" };
 const planFor = (id: string) => (id === "price_pro" ? "pro" : null);
 const origin = "https://app.test";
+const checkout = (subscriptions: FakeSubscriptions, gateway: FakeGateway | null, prices: Record<string, string> = priceIds) =>
+  new StartCheckout({ lookup: subscriptions, subscriptions, gateway, priceIds: prices });
 const who = { userId: "u1", email: "pat@example.com", name: "Pat", origin };
 
 function subEvent(type: string, over: Record<string, unknown> = {}): StripeEvent {
@@ -63,14 +65,14 @@ describe("reading a Stripe subscription event", () => {
 describe("starting checkout", () => {
   describe("given Stripe keys are missing", () => {
     it("says billing is off", async () => {
-      const cmd = new StartCheckout({ subscriptions: new FakeSubscriptions(), gateway: null, priceIds, freePlan: "free" });
+      const cmd = checkout(new FakeSubscriptions(), null);
       await expect(cmd.execute({ ...who, planId: "pro" })).rejects.toBeInstanceOf(BillingOff);
     });
   });
 
   describe("given the plan has no price id", () => {
     it("says billing is off", async () => {
-      const cmd = new StartCheckout({ subscriptions: new FakeSubscriptions(), gateway: new FakeGateway(), priceIds: {}, freePlan: "free" });
+      const cmd = checkout(new FakeSubscriptions(), new FakeGateway(), {});
       await expect(cmd.execute({ ...who, planId: "pro" })).rejects.toBeInstanceOf(BillingOff);
     });
   });
@@ -78,7 +80,7 @@ describe("starting checkout", () => {
   describe("given a user who has never paid", () => {
     const gateway = new FakeGateway();
     const subscriptions = new FakeSubscriptions();
-    const cmd = new StartCheckout({ subscriptions, gateway, priceIds, freePlan: "free" });
+    const cmd = checkout(subscriptions, gateway);
     it("creates their Stripe customer and links it", async () => {
       await cmd.execute({ ...who, planId: "pro" });
       expect((await subscriptions.forUser("u1"))?.stripeCustomerId).toBe("cus_u1");
@@ -91,7 +93,7 @@ describe("starting checkout", () => {
   describe("given a user who already has a Stripe customer", () => {
     it("reuses it", async () => {
       const gateway = new FakeGateway();
-      const cmd = new StartCheckout({ subscriptions: new FakeSubscriptions([aSubscription()]), gateway, priceIds, freePlan: "free" });
+      const cmd = checkout(new FakeSubscriptions([aSubscription()]), gateway);
       await cmd.execute({ ...who, planId: "pro" });
       expect(gateway.customersCreated).toHaveLength(0);
     });
@@ -101,7 +103,7 @@ describe("starting checkout", () => {
 describe("opening the billing portal", () => {
   describe("given a user with no billing account", () => {
     it("says there is nothing to manage", async () => {
-      const cmd = new OpenBillingPortal({ subscriptions: new FakeSubscriptions(), gateway: new FakeGateway(), priceIds, freePlan: "free" });
+      const cmd = new OpenBillingPortal({ lookup: new FakeSubscriptions(), gateway: new FakeGateway() });
       await expect(cmd.execute({ userId: "u1", origin })).rejects.toBeInstanceOf(BillingOff);
     });
   });
@@ -112,29 +114,36 @@ describe("applying a webhook event", () => {
     it("moves them to the plan they paid for", async () => {
       const subscriptions = new FakeSubscriptions();
       await subscriptions.link("u1", "cus_1");
-      await new ApplyStripeEvent({ subscriptions, gateway: null, priceIds, freePlan: "free" }).execute(subEvent("customer.subscription.created"));
-      expect((await billingFor("u1", { subscriptions, freePlan: "free" })).planId).toBe("pro");
+      const cmd = new ApplyStripeEvent({ lookup: subscriptions, subscriptions, priceIds, freePlan: "free", log: new RecordingLogger() });
+      await cmd.execute(subEvent("customer.subscription.created"));
+      expect(subscriptions.rows.get("u1")?.plan).toBe("pro");
     });
   });
 
   describe("given a customer we have never seen", () => {
-    it("reports an unknown customer", async () => {
-      const cmd = new ApplyStripeEvent({ subscriptions: new FakeSubscriptions(), gateway: null, priceIds, freePlan: "free" });
-      expect(await cmd.execute(subEvent("customer.subscription.created"))).toBe("unknown-customer");
+    it("logs a warning", async () => {
+      const subscriptions = new FakeSubscriptions();
+      const log = new RecordingLogger();
+      await new ApplyStripeEvent({ lookup: subscriptions, subscriptions, priceIds, freePlan: "free", log }).execute(subEvent("customer.subscription.created"));
+      expect(log.warnings).toHaveLength(1);
     });
   });
 });
 
 describe("the plan shown on the account page", () => {
   describe("given no subscription row", () => {
-    it("is the free plan", async () => {
-      expect((await billingFor("u1", { subscriptions: new FakeSubscriptions(), freePlan: "free" })).planId).toBe("free");
+    it("is the free plan", () => {
+      expect(billingView(null, "free").planId).toBe("free");
     });
   });
   describe("given a cancelled subscription", () => {
-    it("is the free plan", async () => {
-      const subscriptions = new FakeSubscriptions([aSubscription({ status: "canceled" })]);
-      expect((await billingFor("u1", { subscriptions, freePlan: "free" })).planId).toBe("free");
+    it("is the free plan", () => {
+      expect(billingView(aSubscription({ status: "canceled" }), "free").planId).toBe("free");
+    });
+  });
+  describe("given a paid subscription", () => {
+    it("can be managed in the portal", () => {
+      expect(billingView(aSubscription(), "free").canManage).toBe(true);
     });
   });
 });

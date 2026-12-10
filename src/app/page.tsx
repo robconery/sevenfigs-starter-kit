@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { appName } from "@/adapters/env";
 import { PLANS } from "@/billing/plans";
 import { Header } from "@/components/header";
+import { wire } from "@/wiring";
 import { getUser } from "./lib/session";
 
 // The public front page. Replace the words with your own pitch.
@@ -12,7 +12,7 @@ export default async function Home() {
       <Header signedIn={Boolean(user)} email={user?.email} />
       <main className="mx-auto max-w-5xl px-5">
         <section className="py-20 sm:py-28">
-          <p className="text-sm font-medium text-accent">{appName()}</p>
+          <p className="text-sm font-medium text-accent">{wire().appName}</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             One sentence that says what your app does and who it is for.
           </h1>
@@ -56,7 +56,7 @@ export default async function Home() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-line py-8 text-center text-sm text-ink-3">© {new Date().getFullYear()} {appName()}</footer>
+      <footer className="border-t border-line py-8 text-center text-sm text-ink-3">© {new Date().getFullYear()} {wire().appName}</footer>
     </>
   );
 }

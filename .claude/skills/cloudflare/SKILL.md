@@ -38,10 +38,13 @@ export default defineConfig({
 - Batch writes with `db.batch([...])`. D1 has no interactive transactions.
 - Keep queries index-backed; D1 is single-writer per database.
 
-## R2 (when you need files)
-- Add a binding (`FILES: bindings.r2({ name: "<your-app>-files" })`) and wrap it behind a port. Adapter in `src/adapters/r2/`.
-- Keys: `<feature>/<id>.<ext>`. Set `httpMetadata.contentType` on `put`.
-- Serve through the Worker or a signed URL; never leak bucket credentials.
+## R2 (files)
+- Wired in: the `FILES` binding in `cloudflare.config.ts`, the `FileWriter` port (`src/core/files/ports.ts`), `R2FileWriter` and `R2PublicFiles` in `src/adapters/r2/`. Core never sees the bucket.
+- **Public files:** store under `public/<feature>/<id>` (build the key with `publicKey()` from `core/files/model.ts`). They are served at `/files/<feature>/<id>` with a one-year cache, so put a version in the URL (`publicUrl(path, version)`) when a file can be replaced.
+- **Private files:** any key outside `public/`. Nothing serves them until you add a query and a route that checks who is asking.
+- Uploads go through a command (`SetAvatar` in `core/account/commands.ts` is the pattern): size limit, real type from the first bytes (`sniffImage`), a key the server chooses. Never use a file name or content type the browser sent.
+- Server actions cap the body at 1 MB, so uploads post to a route handler (`src/app/account/avatar/route.ts`), which checks the session and the `Origin` header.
+- Never leak bucket credentials. No public bucket URLs: everything goes through the Worker.
 
 ## Realtime (when you need it)
 - One Durable Object per room or document, with the WebSocket Hibernation API.

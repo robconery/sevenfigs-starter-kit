@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { appName } from "@/adapters/env";
+import { wire } from "@/wiring";
 import "./globals.css";
 
 export function generateMetadata(): Metadata {
-  const name = appName();
+  const name = wire().appName;
   return { title: { default: name, template: `%s · ${name}` }, description: `${name}: sign in, pick a plan, get to work.`, icons: { icon: "/favicon.svg" } };
 }
 

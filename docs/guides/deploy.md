@@ -1,6 +1,6 @@
 # Deploy to Cloudflare
 
-The app runs as one Cloudflare Worker with a D1 database. The free plan covers a small app.
+The app runs as one Cloudflare Worker with a D1 database and an R2 bucket for files. The free plan covers a small app.
 
 In the commands below, `<your-app-name>` is the `name` you set in `cloudflare.config.ts`.
 
@@ -15,7 +15,9 @@ In the commands below, `<your-app-name>` is the `name` you set in `cloudflare.co
 
 ## First deploy
 
-1. **Name it.** In `cloudflare.config.ts`, change `name` and the D1 `name` from `starter-kit` to your app's name. Both become real resource names in your Cloudflare account.
+1. **Name it.** In `cloudflare.config.ts`, change `name`, the D1 `name` and the R2 `name` (`starter-kit-files`) to your app's name. They become real resource names in your Cloudflare account.
+
+   Turn on R2 first: in the Cloudflare dashboard open **R2 Object Storage** and choose **Purchase R2**. The free tier covers 10 GB, but it asks for a card. If the deploy later says the bucket is missing, create it with `bunx wrangler r2 bucket create <your-app>-files` and deploy again.
 
 2. **Write a production secrets file.** The Worker can't be created without its secrets, so the first deploy passes them in from a file. Write it somewhere Git ignores, such as `.dev.vars.production`, one `KEY=value` per line:
    ```
@@ -39,7 +41,7 @@ In the commands below, `<your-app-name>` is the `name` you set in `cloudflare.co
    bun run build
    bunx cf deploy --secrets-file .dev.vars.production
    ```
-   This creates the Worker and the D1 database and prints your URL.
+   This creates the Worker, the D1 database and the R2 bucket, and prints your URL.
 
 4. **Delete the secrets file.** Production secrets now live in Cloudflare.
    ```bash

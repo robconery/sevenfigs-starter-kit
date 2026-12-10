@@ -46,4 +46,4 @@ The message says which rule.
 
 ### Still stuck?
 
-[Open an issue](https://github.com/robconery/sevenfigs-starter-kit/issues/new/choose) with what you ran, what you expected and what happened.
+[Open an issue](https://github.com/robconery/sevenfigs-starter-kit/issues/new) with what you ran, what you expected and what happened.

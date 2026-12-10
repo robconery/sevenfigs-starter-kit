@@ -1,12 +1,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { createAuth } from "@/adapters/auth/auth";
+import { wire } from "@/wiring";
 
 /** The signed-in user, or null. Cached for one request. */
 export const getUser = cache(async () => {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  return session?.user ?? null;
+  return wire().currentUser(await headers());
 });
 
 /** The signed-in user. Visitors are sent to the sign-in page. */

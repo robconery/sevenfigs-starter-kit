@@ -51,21 +51,15 @@ Signing in makes the account, so there is no separate sign-up page.
 
 Restart `bun run dev` after you change `.dev.vars`.
 
-## 5. Turn on the Git hooks
-
-```bash
-node .claude/bin/kit install
-```
-
-This turns on the hooks in `.claude/githooks`. They block commits that contain anything shaped like a live API key.
-
-## 6. Check everything
+## 5. Check everything
 
 ```bash
 bun run check
 ```
 
-This runs the type check, lint and tests, the same as CI on GitHub. Run it before you push.
+This runs the type check, lint, the architecture check and the tests, the same as CI on GitHub.
+
+`bun install` also turned on a Git pre-commit hook (`.claude/githooks/pre-commit`). It stops a commit that contains anything shaped like a live API key, or that breaks the architecture rules.
 
 ## Next
 
