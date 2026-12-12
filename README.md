@@ -146,7 +146,7 @@ migrations/    SQL made by `bun run db:generate`.
 scripts/       arch.mjs (the architecture check) and local-db.ts.
 docs/guides/   The guides linked above.
 .claude/       Skills, four small hooks and the review councils for Claude Code.
-distribution/  The standalone Idea Pipeline skill, attached to every release as idea-pipeline.zip.
+distribution/  The standalone Idea Pipeline skill. SevenFigs members download it from the Vault.
 CLAUDE.md      The project rules Claude Code reads first.
 ```
 
