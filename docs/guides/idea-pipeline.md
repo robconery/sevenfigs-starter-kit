@@ -25,6 +25,7 @@ About the idea:
 - The idea, in your words. Ramble.
 - Who has the problem, and who pays
 - Anything you already know: competitors, a price, people who asked for it
+- Whether you've had the problem yourself, and what you tried
 
 Answer "skip" to any question and Claude fills in a sensible default, marked `(assumed)`.
 
@@ -32,11 +33,13 @@ Answer "skip" to any question and Claude fills in a sensible default, marked `(a
 
 1. **Triage.** Researches the idea: who tried it before, competitors and their prices, what people pay today. Three voices (the Buyer, the Skeptic, the Operator) vote it against eight kill criteria. One hit kills it.
 2. **Rescue.** If the idea dies, a rescue council pitches five pivots that use the same research and your strengths, and votes them on the same criteria. The best survivor becomes the idea.
-3. **Expand.** Three voices push the idea in three rounds, then sort it into three directions: Dreamy (big and strange), Confident (six months, premium) and Grounded (first dollar in a week).
-4. **Focus.** A one-page brief for each direction, with three features in and the rest saved to `later.md`.
-5. **Build.** Three prototypes, one per brief, as plain HTML pages you open in a browser.
-6. **Report.** Everything written up in one file.
-7. **Hand-off.** You pick a direction. Claude writes `docs/spec.md` and `docs/plan.md` from it, logs the choice in `docs/decisions.md`, and the first sprint is the smallest thing that earns money.
+3. **Offer.** For an idea that passed or a surviving pivot, the Offer Maker builds the offer: the promise, what the buyer gets, bonuses, a guarantee, names, and the price range the research supports. You set the price.
+4. **Pitch.** The Pitch Writer turns the offer into landing page copy in PPPSSS order (Person, Problem, Pain, Story, Struggle, Solution), then the Ask. Nothing is invented: what it can't find goes to open questions.
+5. **Expand.** Three voices push the idea in three rounds, then sort it into three directions: Dreamy (big and strange), Confident (six months, premium) and Grounded (first dollar in a week).
+6. **Focus.** A one-page brief for each direction, with three features in and the rest saved to `later.md`. Price and pitch come from the offer.
+7. **Build.** Three prototypes, one per brief, as plain HTML pages you open in a browser. Any landing page in them uses the pitch copy.
+8. **Report.** Everything written up in one file.
+9. **Hand-off.** You pick a direction. Claude writes `docs/spec.md` and `docs/plan.md` from it, logs the choice in `docs/decisions.md`, and the first sprint is the smallest thing that earns money, with the pitch copy on the kit's landing page and the offer's plans in `src/billing/plans.ts`.
 
 ## What you get
 
@@ -48,6 +51,8 @@ docs/ideas/
     input.md                your answers, in your words
     research.md             sources included
     verdict.md              or obituary.md and rescue.md
+    offer.md                the offer, when the idea survives
+    landing.md              landing page copy, PPPSSS
     expand.md
     directions.md
     report.md               start here

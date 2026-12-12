@@ -9,7 +9,7 @@ The goal is a prototype people can see, fast: from idea to a good-looking app wi
 - **GitHub** is a backup and a place to deploy from. Offer to push when work is piling up locally; never open issues or pull requests unless asked.
 
 ## Start here
-No `docs/spec.md` yet? Load the `idea-pipeline` skill and run it before anything else. It interviews the user about their idea, researches and tests it, works out how it makes money, builds three prototypes in `docs/ideas/`, and writes `docs/spec.md` and `docs/plan.md` from the direction they pick. Guide: `docs/guides/idea-pipeline.md`.
+No `docs/spec.md` yet? Load the `idea-pipeline` skill and run it before anything else. It interviews the user about their idea, researches and tests it, works out how it makes money, writes the offer (`offer.md`) and the landing page copy (`landing.md`) for an idea that survives, builds three prototypes in `docs/ideas/`, and writes `docs/spec.md` and `docs/plan.md` from the direction they pick. Guide: `docs/guides/idea-pipeline.md`.
 
 ## Stack
 - vinext (Next.js App Router API on Vite), React 19 server components and server actions, on Cloudflare Workers. Config in `cloudflare.config.ts` (`cf` CLI).

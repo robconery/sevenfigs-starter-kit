@@ -28,7 +28,7 @@ Email sign-in, Stripe subscriptions, file uploads and an account page already wo
 | **File storage** | Cloudflare R2 for uploads and anything you serve, cached at the edge at `/files/...`. The profile picture on the account page shows how. |
 | **Hosting** | One Cloudflare Worker. The free plan covers a small app. |
 | **Architecture that holds** | Hexagonal-lite and command-query separation, checked by `bun run arch` on every edit and every commit. TypeScript strict, Vitest specs in given/when/then style, ESLint, and a CI workflow that runs all of it. |
-| **Idea pipeline** | A Claude Code skill that interviews you, researches your idea, pivots it if it won't make money, builds three prototypes and writes your spec and first sprint. |
+| **Idea pipeline** | A Claude Code skill that interviews you, researches your idea, pivots it if it won't make money, writes the offer and the landing page copy, builds three prototypes and writes your spec and first sprint. |
 | **Claude Code** | A `.claude/` folder of skills (including two design skills), four small hooks and four review councils. Claude builds a good-looking prototype fast, then does one full review, test and refactor pass when you say launch. |
 
 It runs on your laptop with no accounts and no keys. Each service switches on when you add its keys, so you set up only what you need.
@@ -78,7 +78,7 @@ Four things to say to [Claude Code](https://claude.com/claude-code), in order. G
 
 | You say | What happens |
 | --- | --- |
-| **"Run the idea pipeline"** | Claude asks about you and your idea, researches it, and kills it or pivots it if it won't make money. It builds three clickable prototypes. You pick one, and it writes the spec and the plan. |
+| **"Run the idea pipeline"** | Claude asks about you and your idea, researches it, and kills it or pivots it if it won't make money. If it survives, Claude writes the offer and the landing page copy. It builds three clickable prototypes. You pick one, and it writes the spec and the plan. |
 | **"Go"** | Claude builds the first sprint straight on `main` and shows you something you can click. Say "keep going" for the next one. No tickets, no pull requests, no waiting on reviews. |
 | **"Deploy it for testers"** | Your prototype goes live on Cloudflare with Stripe in test mode, so real people can try it. |
 | **"Launch"** | Four review councils go through the whole app. Claude fixes what they find, writes the tests and refactors in one pass, then deploys with live keys. |

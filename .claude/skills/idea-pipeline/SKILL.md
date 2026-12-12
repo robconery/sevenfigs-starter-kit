@@ -1,11 +1,11 @@
 ---
 name: "idea-pipeline"
-description: "Run first in a new project. Takes the user's raw business idea through a short interview, then a hands-off pipeline: research and triage against kill criteria, a rescue round that pivots a killed idea into a money-making angle, three directions, three briefs and three clickable prototypes. Ends by turning the chosen direction into docs/spec.md and docs/plan.md for this starter kit. Use when the user starts the project, says run this idea, pipeline this, or pastes an idea paragraph."
+description: "Run first in a new project. Takes the user's raw business idea through a short interview, then a hands-off pipeline: research and triage against kill criteria, a rescue round that pivots a killed idea into a money-making angle, an offer and a sales landing page for an idea that survives, three directions, three briefs and three clickable prototypes. Ends by turning the chosen direction into docs/spec.md and docs/plan.md for this starter kit. Use when the user starts the project, says run this idea, pipeline this, or pastes an idea paragraph."
 ---
 
 # Idea Pipeline
 
-Input: the user's idea, in their words. Output: research, a verdict, three briefs and three working prototypes, all in `docs/ideas/<slug>/`, then a spec and plan the starter kit can build from.
+Input: the user's idea, in their words. Output: research, a verdict, an offer (`offer.md`) and landing page copy (`landing.md`) when the idea survives, three briefs and three working prototypes, all in `docs/ideas/<slug>/`, then a spec and plan the starter kit can build from.
 
 The pipeline has two halves. The interview is a conversation. Everything after it runs hands-off: no questions, no approval pauses, every stage to completion, one report at the end. Then one last question: which direction to build.
 
@@ -28,6 +28,7 @@ About the idea (saved to `docs/ideas/<slug>/input.md`):
 6. Tell me the idea. Ramble. One paragraph is plenty.
 7. Who has the problem, and who would pay? Same person or not?
 8. Anything you already know: competitors, a price you have in mind, people who asked for it?
+9. Have you had this problem yourself? What did you try?
 
 Pick a short kebab-case slug from the idea, create `docs/ideas/<slug>/`, and save `input.md` with the user's answers in their own words.
 
@@ -50,7 +51,7 @@ Three voices each write a short position:
 Vote against every kill criterion. One hit kills.
 
 - Killed: write `obituary.md` (one paragraph, the criteria hit, each voice's vote, and anything a voice said would have survived). Do not stop. Go to Council 1b.
-- Passed: write `verdict.md` with customer, first-dollar move, path to the money goal, competitive gap, top three risks. Skip Council 1b.
+- Passed: write `verdict.md` with customer, first-dollar move, path to the money goal, competitive gap, top three risks. Skip Council 1b and go to Council 1c.
 
 ## Council 1b: Rescue (only when killed)
 
@@ -81,10 +82,76 @@ The Buyer, the Skeptic and the Operator vote every pivot against the same kill c
 
 Save everything to `rescue.md`: the five pitches, the votes, and a ranked list of survivors.
 
-- One or more survive: the top survivor becomes the idea. Write `verdict.md` for it, marked "Pivot from <original idea>", then continue to Council 2. Keep the other survivors in `rescue.md` as runners-up.
-- None survive: stop. The report leads with the obituary, then all five pitches as "worth chewing on", each with the criterion that killed it. Skip to Report.
+- One or more survive: the top survivor becomes the idea. Write `verdict.md` for it, marked "Pivot from <original idea>", then continue to Council 1c. Keep the other survivors in `rescue.md` as runners-up.
+- None survive: stop. The report leads with the obituary, then all five pitches as "worth chewing on", each with the criterion that killed it. Skip Councils 1c and 1d and go to Report.
 
 One rescue round only. Never rescue a rescue.
+
+## Council 1c: Offer (only when a verdict exists)
+
+Runs right after `verdict.md` is written, for an idea that passed or a pivot that survived. Skipped when the idea dies with no pivot. No questions to the user.
+
+One voice, the Offer Maker, builds an offer so good the buyer would feel stupid saying no. A product that looks like its competitors gets compared on price, so the Offer Maker builds one the buyer can't line up against anything else.
+
+Inputs: `verdict.md`, `research.md`, `profile.md`. Every claim about the buyer points at a line in the research. Mark anything guessed `(assumed)`.
+
+How the Offer Maker thinks:
+- Value = (dream outcome x how likely the buyer thinks it is) / (time to the first result x effort). Raise the top two and shrink the bottom two.
+- Most offers have the most room in time and effort. Faster and easier beats a bigger promise.
+- An improvement the buyer can't see adds nothing, so show it.
+- A narrower buyer supports a higher price.
+- Nothing invented. No fake limits, deadlines, results, numbers or testimonials.
+
+Work in this order and write each part to `offer.md`:
+1. Buyer and pain. One line each, from the verdict's customer, in words the research shows buyers using.
+2. Dream outcome. The result they would pay for, stated so it can be checked. Promise only what the product controls.
+3. Value equation. One line per part: what the outcome is worth to them, why they would doubt it works for them, how long until the first result they can feel, what they must do or give up. End each line with one change that improves it.
+4. Problems. List what gets in the buyer's way before, during and after the outcome. Take complaints from the research first.
+5. Solutions. One per problem, written as "How to <get the result> without <what they dread>".
+6. Delivery. For each solution, pick the cheapest way to deliver it that fits the hours, skills and won't-do list in `profile.md`. Favor automated and self-serve. Allow one costly item (a call, a review, a setup done for them) only if the offer falls flat without it.
+7. The stack. Cut what costs a lot and adds little. Keep what costs little and adds a lot. List what is left as one named bundle, each item with the problem it solves.
+8. Bonuses. Up to three. Each has a name and answers one doubt from step 3. Give a dollar value only when the research shows a price for the same thing sold alone.
+9. Guarantee. Pick one kind: unconditional (a refund, no questions), conditional (do these steps, and if the result doesn't come, the buyer gets this), all sales final with the reason, or pay on results. Choose the strongest one this operator could honor. Give it a name and plain terms.
+10. Scarcity and urgency. Use only limits that would be true, such as the seats the operator's hours can serve, a founding price that ends on a date, or a start date. If none is true, write "none" and say what would make one true.
+11. Price. Do not set it. Give the range the research supports (what buyers pay today, competitor prices, what the outcome is worth) and say where this offer should sit in it. The user decides.
+12. Name. Three options, each built from three to five of these: a reason why, who it is for, the goal, the time span, a container word (system, sprint, kit, club).
+13. The test. Would the buyer feel stupid saying no? Answer yes or no. If no, name what is missing.
+
+End `offer.md` with a section titled "For the user to decide" that lists the price, the guarantee, and any limit or date. They stay proposals until the user says yes.
+
+## Council 1d: Pitch (only when a verdict exists)
+
+Runs right after `offer.md` is written (Council 1c) and before Council 2. Skipped when the idea dies with no pivot. No questions to the user.
+
+One voice, the Pitch Writer, writes the positioning and the copy for the landing page in PPPSSS order, then the Ask. Person, Problem, Pain. Story, Struggle, Solution. Ask for the sale.
+
+Inputs: `offer.md` (the dream outcome as the promise, the stack and bonuses as what they get, the price range, the guarantee, and the "For the user to decide" list), `verdict.md` (customer, first-dollar move, competitive gap), `research.md` (what buyers pay for today, their complaints, competitors), `profile.md` and `input.md` (the user's own words). After a rescue, write for the pivot.
+
+How the Pitch Writer thinks:
+- Outline first. Write one line per section, then fill each one in.
+- The buyer is the hero of the page. The user is the guide who has been there.
+- Sell benefits. For each thing in `offer.md`, say what the buyer can now do or stop doing.
+- Use the buyer's own words. Lift phrases and complaints from `research.md` and keep the source beside each one.
+- Every problem has two layers. The external one is what buyers say out loud. The internal one is how it makes them feel.
+- Write the headline last. It is the promise from `offer.md` in one sentence, as a benefit plus "without" and a pain the buyer named.
+- Each section has one job, which is to get the reader to the next section. A low price needs a short page.
+- Invent nothing. That covers testimonials, numbers, results, a compare-at price, limited spots and deadlines. A missing fact goes in Open questions.
+- Never change the offer. Price, promise and guarantee come from `offer.md` as written. Until the user decides, show the price as the proposal from `offer.md`, marked `(to decide)`.
+
+Write `landing.md` with these sections, in this order:
+1. Positioning (notes for the build, not shown on the page): who it is for, who it is not for, the external problem, the internal problem, the promise.
+2. Hero: headline, one supporting line with the result, and the button label, verb first. They map to the `h1`, the paragraph and the primary button in `src/app/page.tsx`.
+3. Person: two or three lines that let the right buyer see themselves, using the customer in `verdict.md`.
+4. Problem: the external problem in the buyer's words, what they tried before and why it failed, from `research.md`.
+5. Pain: the internal problem, then what it costs them if nothing changes.
+6. Story: the user's own run-in with this problem, in the words of `input.md` and `profile.md`. If the user told no story, leave the section out and ask for it in Open questions.
+7. Struggle: what the user tried and what went wrong, under the same rule.
+8. Solution: the product, named and described here for the first time, then one benefit bullet for each item in `offer.md`. If the user named real proof in `input.md`, quote it word for word with the person's name. Otherwise write no proof.
+9. Ask: the offer's stack as plans, shaped for `src/billing/plans.ts` (name, price, period, features), the guarantee stated plainly, and the same button again. Give a reason to act now only when `offer.md` has a true one.
+10. FAQ: three to five objections from the Skeptic's position and `research.md`, each answered honestly.
+11. Open questions: everything the files could not answer, one line each, with the section that needs it.
+
+Mark each section heading with its name from this list so a build can place it. Write the copy as the user speaking to one buyer, in "I" and "you".
 
 ## Council 2: Expand
 
@@ -97,13 +164,13 @@ Sort into three directions and save `directions.md`:
 
 ## Council 3: Focus
 
-One editor writes a one-page brief per direction: who it's for, the one thing it does, why they pay, the core screen described plainly, three features in and everything else out, price and channel, the first user action and the moment of delight. Cut hard, but keep every cut idea in `later.md` beside each brief.
+One editor writes a one-page brief per direction: who it's for, the one thing it does, why they pay, the core screen described plainly, three features in and everything else out, price and channel, the first user action and the moment of delight. "Why they pay" and the price come from `offer.md`: scale its stack to the direction, keep its promise and guarantee, and never price outside its range. Where a direction has a landing page, its copy is `landing.md`. Cut hard, but keep every cut idea in `later.md` beside each brief.
 
 Files: `1-dreamy/brief.md`, `2-confident/brief.md`, `3-grounded/brief.md`, each with `later.md`.
 
 ## Build
 
-Three build agents in parallel, one per brief. Each loads the `design-taste-frontend` and `interface-design` skills (in `.claude/skills/`) before any UI. Looking good is the top requirement. Build the core screen and the three features only. Real interaction, seeded fake data. No code review, no test suite.
+Three build agents in parallel, one per brief. Each loads the `design-taste-frontend` and `interface-design` skills (in `.claude/skills/`) before any UI. Looking good is the top requirement. Build the core screen and the three features only. Real interaction, seeded fake data. Where a prototype shows a landing page, its copy comes from `landing.md` (hero, sections, plans, button) and its offer from `offer.md`. Write no stand-in copy and invent no proof.
 
 Each prototype is plain local files: `<n>-<direction>/prototype/index.html`, one self-contained page (inline CSS and JS, no build step) that opens straight from disk. Match the channel: a web app as a single page, a mobile idea as a phone-sized mock, a newsletter as three sample issues plus a landing page.
 
@@ -113,7 +180,7 @@ These prototypes are throwaway sketches. They do not touch `src/`.
 
 ## Report
 
-Write `docs/ideas/<slug>/report.md`, titled "Pipeline run: <idea name>": the verdict first, then the profile it ran on, the research, the voices and votes, the three directions, the briefs, and links to each `prototype/index.html`. If the idea was killed, put the obituary and the Rescue council before the directions and say plainly that the prototypes are for the pivot. End with short notes on the run itself.
+Write `docs/ideas/<slug>/report.md`, titled "Pipeline run: <idea name>": the verdict first, then the offer (`offer.md`) and the landing page copy (`landing.md`) with their decisions still open for the user, then the profile it ran on, the research, the voices and votes, the three directions, the briefs, and links to each `prototype/index.html`. If the idea was killed, put the obituary and the Rescue council before the directions and say plainly that the prototypes are for the pivot. End with short notes on the run itself.
 
 Add a line for the run to `docs/ideas/README.md` (create it if missing): date, idea, outcome, link to the report.
 
@@ -124,8 +191,8 @@ Tell the user in a few lines: the idea name; passed, killed and pivoted (name th
 Ask one question: "Which direction should we build: dreamy, confident or grounded? (or none for now)"
 
 When they pick one:
-1. Load the `pm` skill. Write `docs/spec.md` from the chosen brief, `verdict.md` and `research.md`, using the spec shape in the `pm` skill. Problem, users, the three features with given/when/then acceptance criteria, price and plans (map them to `src/billing/plans.ts`), success measures, risks. Anything the brief doesn't answer goes to Open questions. Do not invent answers.
-2. Write `docs/plan.md` in the plan shape in the `pm` skill: the first sprint is the Grounded first-dollar move, whichever direction they picked, so something real and good-looking is in front of people within days. Later sprints follow in the order that earns or teaches the most. No GitHub issues: the plan file is the tracker.
+1. Load the `pm` skill. Write `docs/spec.md` from the chosen brief, `verdict.md`, `research.md`, `offer.md` and `landing.md`, using the spec shape in the `pm` skill. Problem, users, the three features with given/when/then acceptance criteria, price and plans, success measures, risks. Price and plans come from `offer.md`: the stack becomes the plan features, the guarantee is stated as written, and they map to `src/billing/plans.ts` (name, price, period, features). A price, guarantee or limit the user hasn't confirmed stays in Open questions. Anything the brief doesn't answer goes to Open questions, and so do the Open questions in `landing.md`. Do not invent answers.
+2. Write `docs/plan.md` in the plan shape in the `pm` skill: the first sprint is the Grounded first-dollar move, whichever direction they picked, so something real and good-looking is in front of people within days. Sprint 1 puts `landing.md` on the kit's landing page: Hero maps to the `h1`, the paragraph and the primary button in `src/app/page.tsx`, the sections follow in order, and Ask maps to `src/billing/plans.ts`. Sections `landing.md` left out (no story told, no proof) stay out. Later sprints follow in the order that earns or teaches the most. No GitHub issues: the plan file is the tracker.
 3. Log the choice in `docs/decisions.md` as a `spec` decision pointing at the report.
 4. Create `docs/README.md` if missing, with a one-paragraph "where we are" that links the report, spec and plan.
 5. Run the `product-design` pass on the new spec.
