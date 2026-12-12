@@ -2,6 +2,15 @@
 
 Notable changes to the kit. If you built on an earlier version, use this to see what to copy into your app.
 
+## 0.3.0 (2026-12-12)
+
+The idea pipeline writes the offer and the landing page.
+
+- Two new stages in `.claude/skills/idea-pipeline` for an idea that passes or a pivot that survives: Council 1c (the Offer Maker) writes `offer.md`, and Council 1d (the Pitch Writer) writes `landing.md` in PPPSSS order. Neither sets a price or invents proof; gaps go to Open questions
+- Briefs, prototypes and the report use them. The hand-off maps `offer.md` into the spec's price and plans (`src/billing/plans.ts`), and sprint 1 puts `landing.md` on `src/app/page.tsx`
+- One more interview question: have you had this problem yourself, and what did you try
+- `distribution/idea-pipeline`: the standalone skill for Claude and Claude Code outside the kit, attached to every GitHub release as `idea-pipeline.zip` by `.github/workflows/release-assets.yml`
+
 ## 0.2.0 (2026-12-10)
 
 Prototype first, harden once. The build is fast and local; the architecture is enforced by code.

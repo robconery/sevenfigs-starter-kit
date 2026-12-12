@@ -1,6 +1,6 @@
 {
   "name": "starter-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A small SaaS app on Cloudflare Workers: email sign-in, Stripe subscriptions and an account page, ready to ship.",
   "license": "MIT",
   "repository": {
