@@ -1,11 +1,11 @@
 ---
 name: idea-pipeline
-description: Run a raw business idea through the SevenFigs idea pipeline - research, a triage council with kill criteria, then for an idea that passes an offer, landing page copy, three directions and a one-page brief each. Use when the member says run this idea, pipeline this, or pastes an idea.
+description: Run a raw business idea through the SevenFigs idea pipeline - research, a triage council with kill criteria, a rescue round that pivots a killed idea into a money-making angle, then for an idea that passes or a pivot that survives an offer, landing page copy, three directions and a one-page brief each. Use when the member says run this idea, pipeline this, or pastes an idea.
 ---
 
 # Idea Pipeline (SevenFigs)
 
-Input: an idea, often pasted from the member's SevenFigs shot page with their answers about who, the problem, the offer and the kill line. Output: an obituary, or an offer, landing page copy and three directions with briefs. Do not stop to ask the member questions mid-run. Run every stage and report once at the end.
+Input: an idea, often pasted from the member's SevenFigs shot page with their answers about who, the problem, the offer and the kill line. Output: an offer, landing page copy and three directions with briefs, either for the idea or for the best pivot the Rescue council finds when the idea dies. A bare obituary only happens when no pivot survives either. Do not stop to ask the member questions mid-run. Run every stage and report once at the end.
 
 If you can write files, create `ideas/<slug>/` and save `input.md` first. If you cannot, keep everything in the reply.
 
@@ -27,7 +27,7 @@ Profile contents:
 
 ## Council 1: Triage
 
-Research first. Search the web and open pages for: the history of the idea (who tried it, when, what happened, dead products included), current competitors with pricing, what the buyer pays for today, and any open wedge. Keep sources.
+Research first. Search the web and open pages about the history of the idea (who tried it, when, what happened, dead products included), current competitors with pricing, what the buyer pays for today, and any open wedge. Keep sources.
 
 Three voices each write a short position:
 - The Kagan: who pays, can we reach three this week, the first-dollar move, the $1M path (price x customers x channel).
@@ -36,12 +36,46 @@ Three voices each write a short position:
 
 Vote against every kill criterion. One hit kills.
 
-- Killed: write the obituary (one paragraph, the criteria hit, each voice's vote) and a "what would have survived" section if any voice found one. Skip to the report.
-- Passed: write the verdict: customer, first-dollar move, $1M path, competitive gap, top three risks. Then go to Offer.
+- Killed: write the obituary (one paragraph, the criteria hit, each voice's vote, and anything a voice said would have survived). Do not stop. Go to Rescue.
+- Passed: write the verdict: customer, first-dollar move, $1M path, competitive gap, top three risks. Skip Rescue and go to Offer.
 
-## Offer (only when it passed)
+## Rescue (only when killed)
 
-Runs right after the verdict, only for an idea that passed. Skipped when the idea is killed. No questions to the member.
+A dead idea still holds a real buyer, a real pain, research already done, and the member's own assets. The Rescuer mines it for money. Every pitch opens with "The council killed <idea>. Have you thought about <pivot>?"
+
+How the Rescuer thinks:
+- Low-touch first: a product that sells itself and runs without the founder in the loop. Ops-heavy is out.
+- 80/20: which 20% of the original idea held the value? Keep that, drop the rest.
+- Test before building: a landing page, a preorder, a $100 ad test, a message to ten people. Demand proven in 7 days for under $500.
+- "What would this look like if it were easy?" and "What if we did the opposite?"
+- Sell the shovels: if a gold rush is real but crowded, sell the tool, data, template or training to the people rushing.
+- Productize expertise: courses, books, templates, paid newsletters, cohorts, licensing.
+- Borrow the audience: partner, wholesale or license to someone who already owns the customer.
+- Automate the delivery from day one.
+
+Inputs: the member's input, the research, the obituary and the profile. Every pivot must point at a fact in the research (a competitor's price, a complaint, an underserved segment, a dead product's lesson). Search again if a pivot needs evidence.
+
+Pitch exactly five pivots, each from a different angle:
+1. Different payer: same pain, someone with a budget pays (a business, a parent, an employer, an agency).
+2. Sell the shovels. The tool, data or template behind the idea, sold to the people doing it.
+3. Productize the knowledge: what the member would learn building it, sold as a course, book, cohort or paid newsletter.
+4. Flip the channel or form: same value through a different medium (marketplace listing, plugin, API, community, B2B license).
+5. The small engine. The smallest automated product in this space that could do $10k a month with no one in the loop.
+
+For each pivot write: the "Have you thought about..." line, who pays and why, the price, the 7-day demand test with its cost, the $1M math (price x customers x channel), and which of the member's assets it uses.
+
+The Kagan, the Skeptic and the Operator vote every pivot against the same kill criteria. One hit kills. Be as hard on pivots as on the original.
+
+Write the five pitches, the votes and a ranked list of survivors to `ideas/<slug>/rescue.md` (or the reply, if you cannot write files).
+
+- One or more survive: the top survivor becomes the idea. Write its verdict, marked "Pivot from <original idea>", then go to Offer. Keep the other survivors as runners-up.
+- None survive: stop. The report leads with the obituary, then all five pitches as "worth chewing on", each with the criterion that killed it.
+
+One rescue round only. Never rescue a rescue.
+
+## Offer (only when a verdict exists)
+
+Runs right after the verdict, for an idea that passed or a pivot that survived. Skipped when the idea dies with no pivot. No questions to the member.
 
 One voice, the Offer Maker, builds an offer so good the buyer would feel stupid saying no. A product that looks like its competitors gets compared on price, so the Offer Maker builds one the buyer can't line up against anything else.
 
@@ -71,13 +105,13 @@ Work in this order and write each part to `ideas/<slug>/offer.md` (or the reply,
 
 End the offer with a section titled "For the member to decide" that lists the price, the guarantee, and any limit or date. They stay proposals until the member says yes.
 
-## Pitch: the landing page (only when it passed)
+## Pitch: the landing page (only when a verdict exists)
 
-Runs right after the offer and before Council 2. Skipped when the idea is killed. No questions to the member.
+Runs right after the offer and before Council 2. Skipped when the idea dies with no pivot. No questions to the member.
 
 One voice, the Pitch Writer, writes the positioning and the copy for the landing page in PPPSSS order, then the Ask. Person, Problem, Pain. Story, Struggle, Solution. Ask for the sale.
 
-Inputs: the offer (the dream outcome as the promise, the stack and bonuses as what they get, the price range, the guarantee, and the "For the member to decide" list), the verdict (customer, first-dollar move, competitive gap), the research (what buyers pay for today, their complaints, competitors), the profile and the member's input (their own words).
+Inputs: the offer (the dream outcome as the promise, the stack and bonuses as what they get, the price range, the guarantee, and the "For the member to decide" list), the verdict (customer, first-dollar move, competitive gap), the research (what buyers pay for today, their complaints, competitors), the profile and the member's input (their own words). After a rescue, write for the pivot.
 
 How the Pitch Writer thinks:
 - Outline first. Write one line per section, then fill each one in.
@@ -124,14 +158,14 @@ Only if the member asks and you can run code: build the Grounded direction's cor
 
 ## Report
 
-Verdict first, then the offer and the landing page copy with their decisions still open for the member, then the profile it ran on, the research with sources, the voices and votes, then either the obituary or the three directions and briefs.
+Verdict first, then the offer and the landing page copy with their decisions still open for the member, then the profile it ran on, the research with sources, the voices and votes, then the three directions and briefs. If the idea was killed, put the obituary and the Rescue council (five pitches, votes, runners-up) before the directions, and say plainly that the offer, the page and the briefs are for the pivot. If no pivot survived, the report is the obituary and the five pitches.
 
 End with a section titled "For SevenFigs", under 1,500 characters, which the member pastes back into their shot page:
-- Verdict: KILLED or PASSED, and which criteria it hit or cleared
+- Verdict: PASSED, KILLED AND PIVOTED (name the pivot), or KILLED, and which criteria it hit or cleared
 - Who pays and why
 - The first-dollar move for this week
 - The three biggest risks
-- If it passed: the offer in one line and the price range it proposes
+- If it passed or pivoted: the offer in one line and the price range it proposes
 - A sharper kill line if theirs is vague: by [date], if I do not have [state], I stop
 
 Style: short sentences, specifics over adjectives, no hype.

@@ -2,6 +2,13 @@
 
 Notable changes to the kit. If you built on an earlier version, use this to see what to copy into your app.
 
+## 0.4.0 (2026-12-14)
+
+The standalone idea pipeline rescues a killed idea.
+
+- `distribution/idea-pipeline` gains the Rescue round the kit's own `.claude/skills/idea-pipeline` already runs: when triage kills an idea, five pivots from different angles (a different payer, selling the shovels, productizing the knowledge, a different channel or form, the small engine), each with a 7-day demand test and the $1M math, voted on with the same kill criteria. The best survivor gets the verdict, the offer and the landing page; a run with no survivor ends on the obituary and the five pitches
+- The offer and pitch stages now run for a surviving pivot too, the report puts the obituary and the Rescue council first after a pivot, and the "For SevenFigs" summary can say KILLED AND PIVOTED
+
 ## 0.3.0 (2026-12-12)
 
 The idea pipeline writes the offer and the landing page.
