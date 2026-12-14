@@ -85,6 +85,8 @@ Four things to say to [Claude Code](https://claude.com/claude-code), in order. G
 
 It moves fast without making a mess because two things are checked by code on every edit, not left to a review: the screens are built with the bundled design skills, and the architecture (`bun run arch`) keeps your product's rules apart from the database and the services.
 
+Want it on iPhone and Android too? The App Store Prep skill turns your app into an Expo phone app and walks it through App Store and Google Play review. It's a members-only file in the [SevenFigs Vault](https://sevenfigs.app/vault/app-store-prep); `.claude/skills/app-store-prep` says what it does and where to get it.
+
 More: [the idea pipeline](docs/guides/idea-pipeline.md) · [building with Claude Code](docs/guides/claude-code.md)
 
 ## Guides

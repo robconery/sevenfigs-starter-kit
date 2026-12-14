@@ -58,6 +58,7 @@ No `docs/spec.md` yet? Load the `idea-pipeline` skill and run it before anything
 - `bdd-testing`: before writing or changing any test.
 - `orchestrator`: only when the human says go. Builds the sprint roadmap in `docs/plan.md` (process in `.claude/skills/orchestrator/orchestration.md`).
 - `harden`: only when the human says launch. The full review, test and refactor pass.
+- `app-store-prep`: when the human asks for an iPhone or Android app. This copy only points to the full skill in the SevenFigs Vault.
 
 ## Agents, councils and hooks (`.claude/`)
 - `builder` agent: one part of a big sprint in its own worktree, started with the Agent tool (`isolation: "worktree"`) when parts don't share files. Most sprints don't need it.

@@ -4,10 +4,11 @@ Notable changes to the kit. If you built on an earlier version, use this to see 
 
 ## 0.4.0 (2026-12-14)
 
-The standalone idea pipeline rescues a killed idea.
+The standalone idea pipeline rescues a killed idea, and the kit points to App Store Prep.
 
 - `distribution/idea-pipeline` gains the Rescue round the kit's own `.claude/skills/idea-pipeline` already runs: when triage kills an idea, five pivots from different angles (a different payer, selling the shovels, productizing the knowledge, a different channel or form, the small engine), each with a 7-day demand test and the $1M math, voted on with the same kill criteria. The best survivor gets the verdict, the offer and the landing page; a run with no survivor ends on the obituary and the five pitches
 - The offer and pitch stages now run for a surviving pivot too, the report puts the obituary and the Rescue council first after a pivot, and the "For SevenFigs" summary can say KILLED AND PIVOTED
+- `.claude/skills/app-store-prep`: a pointer to App Store Prep, the members-only skill in the SevenFigs Vault (https://sevenfigs.app/vault/app-store-prep) that turns the kit's app into an iPhone and Android app in eleven stages and walks it through store review. Ask Claude for a phone app and it says what the skill does and where to get it. The README and `CLAUDE.md` mention it
 
 ## 0.3.0 (2026-12-12)
 
