@@ -1,6 +1,6 @@
 # Idea Pipeline
 
-A Claude skill from SevenFigs (https://sevenfigs.app). Give it a raw business idea and it tells you whether to build it. If the idea dies, it pitches five pivots and keeps the best one that survives. For an idea that passes, or a pivot, it writes the offer and the landing page copy.
+A Codex and Claude skill from SevenFigs (https://sevenfigs.app). Give it a raw business idea and it tells you whether to build it. If the idea dies, it pitches five pivots and keeps the best one that survives. For an idea that passes, or a pivot, it writes the offer and the landing page copy.
 
 ## What it does
 
@@ -14,6 +14,9 @@ A Claude skill from SevenFigs (https://sevenfigs.app). Give it a raw business id
 
 ## Install
 
+The starter already includes the full pipeline. Use this standalone version outside the starter for research and briefs.
+
+- Codex: unzip to `~/.agents/skills/idea-pipeline/SKILL.md` or put the `idea-pipeline` folder under `.agents/skills/` in your project. Start a fresh session and type `$idea-pipeline`.
 - Claude app: open Settings, find Skills, and upload the zip as it is.
 - Claude Code: unzip into `~/.claude/skills/` so the file sits at `~/.claude/skills/idea-pipeline/SKILL.md`.
 

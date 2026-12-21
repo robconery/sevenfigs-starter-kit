@@ -29,7 +29,7 @@ export default async function Dashboard() {
             <p className="text-lg font-semibold">Your app goes here</p>
             <p className="mt-2 text-sm text-ink-2">
               This page is <code className="font-mono text-xs">src/app/dashboard/page.tsx</code>. Only signed-in people can see it. Ask
-              Claude Code to build your first feature and it will follow the skills in <code className="font-mono text-xs">.claude/</code>.
+              Codex or Claude Code to build your first feature using the project skills.
             </p>
           </div>
         </div>

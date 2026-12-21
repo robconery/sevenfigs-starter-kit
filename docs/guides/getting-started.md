@@ -67,4 +67,4 @@ This runs the type check, lint, the architecture check and the tests, the same a
 - [Send real sign-in emails](email.md)
 - [Take payments with Stripe](billing.md)
 - [Deploy to Cloudflare](deploy.md)
-- [Build your first feature with Claude Code](claude-code.md)
+- [Build your first feature with Codex or Claude Code](claude-code.md)

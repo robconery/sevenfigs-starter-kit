@@ -4,7 +4,7 @@
 
 **A small SaaS app you can run in two minutes and ship as your own product by the weekend.**
 
-Email sign-in, Stripe subscriptions, file uploads and an account page already work. Bring an idea, and Claude Code takes it from research to a prototype people can click.
+Email sign-in, Stripe subscriptions, file uploads and an account page already work. Bring an idea, and Codex or Claude Code takes it from research to a prototype people can click.
 
 [![CI](https://github.com/robconery/sevenfigs-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/robconery/sevenfigs-starter-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -27,9 +27,9 @@ Email sign-in, Stripe subscriptions, file uploads and an account page already wo
 | **Database** | SQLite on Cloudflare D1, with Drizzle for the schema, queries and migrations. |
 | **File storage** | Cloudflare R2 for uploads and anything you serve, cached at the edge at `/files/...`. The profile picture on the account page shows how. |
 | **Hosting** | One Cloudflare Worker. The free plan covers a small app. |
-| **Architecture that holds** | Hexagonal-lite and command-query separation, checked by `bun run arch` on every edit and every commit. TypeScript strict, Vitest specs in given/when/then style, ESLint, and a CI workflow that runs all of it. |
-| **Idea pipeline** | A Claude Code skill that interviews you, researches your idea, pivots it if it won't make money, writes the offer and the landing page copy, builds three prototypes and writes your spec and first sprint. |
-| **Claude Code** | A `.claude/` folder of skills (including two design skills), four small hooks and four review councils. Claude builds a good-looking prototype fast, then does one full review, test and refactor pass when you say launch. |
+| **Architecture that holds** | Hexagonal-lite and command-query separation, checked by `bun run arch` in Git and CI. TypeScript strict, Vitest specs in given/when/then style, ESLint, and a CI workflow that runs all of it. |
+| **Idea pipeline** | A shared skill that interviews you, researches your idea, pivots it if it won't make money, writes the offer and the landing page copy, builds three prototypes and writes your spec and first sprint. |
+| **Codex and Claude Code** | Both use the same skills and four review councils. Your assistant builds a good-looking prototype fast, then does one full review, test and refactor pass when you say launch. |
 
 It runs on your laptop with no accounts and no keys. Each service switches on when you add its keys, so you set up only what you need.
 
@@ -70,24 +70,26 @@ Before you go further, open `.dev.vars` and set `APP_NAME` to your product's nam
 
 The full walkthrough, including how to make the project yours, is in [Getting started](docs/guides/getting-started.md).
 
-Now open Claude Code in the folder and say **"Run the idea pipeline"**.
+Open the project folder in [Codex](https://developers.openai.com/codex/) or [Claude Code](https://claude.com/claude-code). With either CLI installed and signed in, run `codex` or `claude` in a second terminal in that folder. Say **"Run the idea pipeline"**. You can also type `$idea-pipeline` in Codex or `/idea-pipeline` in Claude Code.
+
+**Switch tools** by saying "Update docs/handoff.md and pause." Close that session, open the other tool in the same folder and say "Read docs/handoff.md and continue." Both tools use your files. They cannot see each other’s chats. Keep one editor active at a time.
 
 ## From idea to launch
 
-Four things to say to [Claude Code](https://claude.com/claude-code), in order. Get the project running first with the [quick start](#quick-start) below.
+Four things to say to either tool, in order. Get the project running first with the [quick start](#quick-start) below.
 
 | You say | What happens |
 | --- | --- |
-| **"Run the idea pipeline"** | Claude asks about you and your idea, researches it, and kills it or pivots it if it won't make money. If it survives, Claude writes the offer and the landing page copy. It builds three clickable prototypes. You pick one, and it writes the spec and the plan. |
-| **"Go"** | Claude builds the first sprint straight on `main` and shows you something you can click. Say "keep going" for the next one. No tickets, no pull requests, no waiting on reviews. |
+| **"Run the idea pipeline"** | Your assistant asks about you and your idea, researches it, and kills it or pivots it if it won't make money. If it survives, it writes the offer and the landing page copy. It builds three clickable prototypes. You pick one, and it writes the spec and the plan. |
+| **"Go"** | Your assistant builds the first sprint straight on `main` and shows you something you can click. Say "keep going" for the next one. No tickets, no pull requests, no waiting on reviews. |
 | **"Deploy it for testers"** | Your prototype goes live on Cloudflare with Stripe in test mode, so real people can try it. |
-| **"Launch"** | Four review councils go through the whole app. Claude fixes what they find, writes the tests and refactors in one pass, then deploys with live keys. |
+| **"Launch"** | Four review councils go through the whole app. Your assistant fixes what they find, writes the tests and refactors in one pass, then deploys with live keys. |
 
-It moves fast without making a mess because two things are checked by code on every edit, not left to a review: the screens are built with the bundled design skills, and the architecture (`bun run arch`) keeps your product's rules apart from the database and the services.
+Claude Code runs edit hooks automatically. Codex follows the same design and architecture rules through project instructions. Run `bun run check` to verify the code in either workflow. [See how the tools differ](docs/guides/claude-code.md).
 
 Want it on iPhone and Android too? The App Store Prep skill turns your app into an Expo phone app and walks it through App Store and Google Play review. It's a members-only file in the [SevenFigs Vault](https://sevenfigs.app/vault/app-store-prep); `.claude/skills/app-store-prep` says what it does and where to get it.
 
-More: [the idea pipeline](docs/guides/idea-pipeline.md) · [building with Claude Code](docs/guides/claude-code.md)
+More: [the idea pipeline](docs/guides/idea-pipeline.md) · [building with Codex or Claude Code](docs/guides/claude-code.md)
 
 ## Guides
 
@@ -101,7 +103,7 @@ More: [the idea pipeline](docs/guides/idea-pipeline.md) · [building with Claude
 | [Files and uploads](docs/guides/storage.md) | Store uploads in R2 and serve them from `/files` |
 | [Deploy to Cloudflare](docs/guides/deploy.md) | First deploy, secrets, migrations and a custom domain |
 | [How the code is built](docs/guides/architecture.md) | Core, adapters, wiring, and where a new feature goes |
-| [Building with Claude Code](docs/guides/claude-code.md) | How Claude builds, shares and hardens your app, and what is in `.claude/` |
+| [Building with Codex or Claude Code](docs/guides/claude-code.md) | How to switch tools, maintain skills and review your app |
 | [Troubleshooting](docs/guides/troubleshooting.md) | Fixes for the problems people hit most |
 
 ## Everyday commands
@@ -149,7 +151,8 @@ scripts/       arch.mjs (the architecture check) and local-db.ts.
 docs/guides/   The guides linked above.
 .claude/       Skills, four small hooks and the review councils for Claude Code.
 distribution/  The standalone Idea Pipeline skill. SevenFigs members download it from the Vault.
-CLAUDE.md      The project rules Claude Code reads first.
+AGENTS.md      Shared project rules. Claude Code imports these through CLAUDE.md.
+.agents/       Codex entries pointing to the original skills in .claude/skills/.
 ```
 
 ## Secrets

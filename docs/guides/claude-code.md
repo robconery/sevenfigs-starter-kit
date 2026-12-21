@@ -1,4 +1,14 @@
-# Building with Claude Code
+# Building with Codex or Claude Code
+
+Start in the repository root. Ask either tool to run the idea pipeline. To switch, ask it to update `docs/handoff.md` and stop. In the same checkout, tell the other tool to read that file and resume. A partial interview stays in the idea folder. The spec, plan and decisions carry the work across sessions.
+
+Codex reads [AGENTS.md](../../AGENTS.md). Claude Code imports it through `CLAUDE.md`. The Git hook works with either tool after `bun install`. Claude Code also runs its own edit hooks. Codex reads the design skills before UI changes and runs `bun run arch` through instructions. It can work through the three prototypes or four council reviews in sequence.
+
+Maintain skills in `.claude/skills/`. Run `bun run skills:sync` after adding a skill or changing its name or description. Commit the generated Codex entries alongside the source. Each points to the original instructions and assets. Run `bun run check` to catch drift.
+
+See [Codex skills](https://developers.openai.com/codex/skills/), [Codex project rules](https://developers.openai.com/codex/guides/agents-md/), [Claude Code imports](https://code.claude.com/docs/en/memory) and [Claude Code skills](https://code.claude.com/docs/en/skills).
+
+## Claude Code details
 
 The `.claude/` folder teaches [Claude Code](https://claude.com/claude-code) how this project is built, so it adds features the same way every time: ports in core, adapters outside, commands and queries kept apart, decisions logged. Open the project in Claude Code and describe the feature you want.
 
@@ -15,7 +25,7 @@ GitHub is a backup. Claude offers to push when commits are waiting, and it is on
 
 ## What Claude reads
 
-- **`CLAUDE.md`** at the root holds the stack, the commands, the layout and the rules. Claude reads it at the start of every session.
+- **`AGENTS.md`** at the root holds the stack, the commands, the layout and the rules. Claude reads it at the start of every session.
 - **Skills** in `.claude/skills/`. Each one is a short guide Claude loads before it works in that area.
 
 | Skill | Claude loads it when |
@@ -62,7 +72,7 @@ In the project, not on GitHub: `docs/plan.md` holds the sprints and their work i
 
 It interviews you, tests the idea and writes `docs/spec.md` and `docs/plan.md` for you. See [Start with your idea](idea-pipeline.md). Already know exactly what you're building? Skip it:
 
-> Read CLAUDE.md. I'm building a tool that lets freelancers send invoices. Write docs/spec.md with me, then plan the first sprint: create an invoice, list my invoices, mark one paid.
+> Read AGENTS.md. I'm building a tool that lets freelancers send invoices. Write docs/spec.md with me, then plan the first sprint: create an invoice, list my invoices, mark one paid.
 
 ## Make it yours
 

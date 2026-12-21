@@ -4,11 +4,11 @@ Before you write any code, run the idea pipeline. It takes the idea in your head
 
 ## Run it
 
-Open Claude Code in the project folder and say:
+Open Codex or Claude Code in the project folder and say:
 
 > Run the idea pipeline.
 
-Claude asks you a few questions, then works on its own. A full run takes a while because it does real research. You can leave it and come back.
+Your assistant asks you a few questions, then works on its own. A full run takes a while because it does real research. You can leave it and come back.
 
 ## What it asks
 
@@ -27,7 +27,7 @@ About the idea:
 - Anything you already know: competitors, a price, people who asked for it
 - Whether you've had the problem yourself, and what you tried
 
-Answer "skip" to any question and Claude fills in a sensible default, marked `(assumed)`.
+Answer "skip" to any question and your assistant fills in a sensible default, marked `(assumed)`.
 
 ## What it does
 
@@ -39,7 +39,7 @@ Answer "skip" to any question and Claude fills in a sensible default, marked `(a
 6. **Focus.** A one-page brief for each direction, with three features in and the rest saved to `later.md`. Price and pitch come from the offer.
 7. **Build.** Three prototypes, one per brief, as plain HTML pages you open in a browser. Any landing page in them uses the pitch copy.
 8. **Report.** Everything written up in one file.
-9. **Hand-off.** You pick a direction. Claude writes `docs/spec.md` and `docs/plan.md` from it, logs the choice in `docs/decisions.md`, and the first sprint is the smallest thing that earns money, with the pitch copy on the kit's landing page and the offer's plans in `src/billing/plans.ts`.
+9. **Hand-off.** You pick a direction. Your assistant writes `docs/spec.md` and `docs/plan.md` from it, logs the choice in `docs/decisions.md`, and the first sprint is the smallest thing that earns money, with the pitch copy on the kit's landing page and the offer's plans in `src/billing/plans.ts`.
 
 ## What you get
 
@@ -70,6 +70,6 @@ Everything stays in this project. Nothing is published anywhere.
 
 ## After the pipeline
 
-Read `docs/spec.md` and answer the open questions at the bottom. Then tell Claude "go" to start sprint 1. Claude builds it straight on `main` and shows you something you can click at the end of each sprint. The full review and test pass comes later, once, when you say "launch". See [Building with Claude Code](claude-code.md).
+Read `docs/spec.md` and answer the open questions at the bottom. Then tell your assistant "go" to start sprint 1. It builds it straight on `main` and shows you something you can click at the end of each sprint. The full review and test pass comes later, once, when you say "launch". See [Building with Codex or Claude Code](claude-code.md).
 
 Got another idea? Run the pipeline again. Each run gets its own folder.
